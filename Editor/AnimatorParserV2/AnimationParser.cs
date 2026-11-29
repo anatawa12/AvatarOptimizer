@@ -12,24 +12,31 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
 {
     class AnimationParser
     {
+        /// <param name="root">The root GameObject animation paths are relative to</param>
+        /// <param name="motion">The motion to parse</param>
+        /// <param name="mapping">The mapping of AnimationClips by AnimatorOverrideController</param>
+        /// <param name="animator">
+        /// ("", typeof(Animator)) needs to resolve to Animator itself, but the Animator may not be on <paramref name="root"/> when it's "Nested Armature".
+        /// This parameter provides the Animator instance for ("", typeof(Animator)).
+        /// </param>
         internal ImmutableNodeContainer ParseMotion(GameObject root, Motion? motion,
-            IReadOnlyDictionary<AnimationClip, AnimationClip> mapping)
+            IReadOnlyDictionary<AnimationClip, AnimationClip> mapping, Animator? animator = null)
         {
             using (ErrorReport.WithContextObject(motion))
-                return ParseMotionInner(root, motion, mapping);
+                return ParseMotionInner(root, motion, mapping, animator);
         }
 
         private ImmutableNodeContainer ParseMotionInner(GameObject root, Motion? motion,
-            IReadOnlyDictionary<AnimationClip, AnimationClip> mapping)
+            IReadOnlyDictionary<AnimationClip, AnimationClip> mapping, Animator? animator)
         {
             switch (motion)
             {
                 case null:
                     return new ImmutableNodeContainer();
                 case AnimationClip clip:
-                    return GetParsedAnimation(root, mapping.TryGetValue(clip, out var newClip) ? newClip : clip);
+                    return GetParsedAnimation(root, mapping.TryGetValue(clip, out var newClip) ? newClip : clip, animator);
                 case BlendTree blendTree:
-                    return ParseBlendTree(root, blendTree, mapping);
+                    return ParseBlendTree(root, blendTree, mapping, animator);
                 default:
                     BuildLog.LogError("Unknown Motion Type: {0} in motion {1}", motion.GetType().Name, motion.name);
                     return new ImmutableNodeContainer();
@@ -37,7 +44,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
         }
 
         private ImmutableNodeContainer ParseBlendTree(GameObject root, BlendTree blendTree,
-            IReadOnlyDictionary<AnimationClip, AnimationClip> mapping)
+            IReadOnlyDictionary<AnimationClip, AnimationClip> mapping, Animator? animator)
         {
             // for empty tree, return empty container
             if (blendTree.children.Length == 0)
@@ -45,7 +52,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
 
             // for single child tree, return child
             if (blendTree.children.Length == 1 && blendTree.blendType != BlendTreeType.Direct)
-                return ParseMotionInner(root, blendTree.children[0].motion, mapping);
+                return ParseMotionInner(root, blendTree.children[0].motion, mapping, animator);
 
             var children = blendTree.children;
 
@@ -59,7 +66,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
                         // As far as I tested, Unity Editor just ignores null motion in BlendTree.
                         // See https://github.com/anatawa12/AvatarOptimizer/discussions/1489#discussioncomment-14211785
                     .Where(x => x.motion != null)
-                    .Select(x => ParseMotionInner(root, x.motion, mapping)),
+                    .Select(x => ParseMotionInner(root, x.motion, mapping, animator)),
                 new BlendTreeMergeProperty(blendTree.blendType));
         }
 
@@ -94,18 +101,38 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
                 new BlendTreeNode<ObjectValueInfo>(nodes, _blendType, partial: nodes.Count != sourceCount);
         }
 
-        private readonly Dictionary<(GameObject, AnimationClip), ImmutableNodeContainer> _parsedAnimationCache = new();
+        // The result that does not depend on the Animator is cached with (root, null, false, clip), and shared between Animators with the same root.
+        // The result that depends on the Animator is cached with (root, animator, true, clip).
+        private readonly Dictionary<(GameObject root, Animator? animator, bool animatorUsed, AnimationClip clip),
+            ImmutableNodeContainer> _parsedAnimationCache = new();
 
-        internal ImmutableNodeContainer GetParsedAnimation(GameObject root, AnimationClip? clip)
+        internal ImmutableNodeContainer GetParsedAnimation(GameObject root, AnimationClip? clip, Animator? animator = null)
         {
             if (clip == null) return new ImmutableNodeContainer();
-            if (!_parsedAnimationCache.TryGetValue((root, clip), out var parsed))
-                _parsedAnimationCache.Add((root, clip), parsed = ParseAnimation(root, clip));
+            if (_parsedAnimationCache.TryGetValue((root, null, false, clip), out var parsed)) return parsed;
+            if (_parsedAnimationCache.TryGetValue((root, animator, true, clip), out parsed)) return parsed;
+            parsed = ParseAnimation(root, clip, animator, out var animatorUsed);
+            _parsedAnimationCache.Add((root, animatorUsed ? animator : null, animatorUsed, clip), parsed);
             return parsed;
         }
 
-        public static ImmutableNodeContainer ParseAnimation(GameObject root, AnimationClip clip)
+        private static Object? GetAnimatedObject(GameObject root, Animator? animator, EditorCurveBinding binding, 
+            AnimationClip clip, ref bool animatorUsed)
         {
+            if (binding.path == "" && binding.type == typeof(Animator))
+            {
+                animatorUsed = true;
+                if (animator != null) return animator;
+            }
+            return Utils.GetAnimatedObject(root, binding, clip);
+        }
+
+        public static ImmutableNodeContainer ParseAnimation(GameObject root, AnimationClip clip) =>
+            ParseAnimation(root, clip, null, out _);
+
+        public static ImmutableNodeContainer ParseAnimation(GameObject root, AnimationClip clip, Animator? animator, out bool animatorUsed)
+        {
+            animatorUsed = false;
             Profiler.BeginSample("ParseAnimation");
             var nodes = new ImmutableNodeContainer();
 
@@ -133,7 +160,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
             Profiler.BeginSample("AnimationParser.ProcessFloatNodes");
             foreach (var binding in floatBindings)
             {
-                var obj = Utils.GetAnimatedObject(root, binding, clip);
+                var obj = GetAnimatedObject(root, animator, binding, clip, ref animatorUsed);
                 if (obj == null)
                 {
                     if (Tracing.IsEnabled(TracingArea.AnimatorParser))
@@ -167,7 +194,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
             Profiler.BeginSample("ProcessObjectNodes");
             foreach (var binding in objectBindings)
             {
-                var obj = Utils.GetAnimatedObject(root, binding, clip);
+                var obj = GetAnimatedObject(root, animator, binding, clip, ref animatorUsed);
                 if (obj == null)
                 {
                     if (Tracing.IsEnabled(TracingArea.AnimatorParser))
