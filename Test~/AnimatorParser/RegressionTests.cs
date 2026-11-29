@@ -1,6 +1,7 @@
 using System;
 using nadena.dev.ndmf;
 using NUnit.Framework;
+using UnityEditor.Animations;
 using UnityEngine;
 #if AAO_VRCSDK3_AVATARS
 using VRC.SDK3.Avatars.Components;
@@ -53,5 +54,35 @@ namespace Anatawa12.AvatarOptimizer.Test.AnimatorParserTest
             Assert.That(value.ConstantValue, Is.EqualTo(100));
         }
 #endif
+
+        // Animations of the child Animator with "Nested Armature" are bound relative to Animator.avatarRoot,
+        // and bindings for Animator at the root path target the Animator itself.
+        [Test]
+        public void NestedArmatureChildAnimator()
+        {
+            var avatar = TestUtils.NewAvatar();
+            TestUtils.SetFxLayer(avatar, new AnimatorController());
+            // Gimmick (Animator) / Model / Target
+            var gimmick = Utils.NewGameObject("Gimmick", avatar.transform);
+            var model = Utils.NewGameObject("Model", gimmick.transform);
+            var target = Utils.NewGameObject("Target", model.transform);
+            var animator = gimmick.AddComponent<Animator>();
+            animator.avatar = AvatarBuilder.BuildGenericAvatar(model, "");
+            Assert.That(animator.avatarRoot, Is.EqualTo(model.transform), "precondition: nested armature");
+            animator.runtimeAnimatorController = new AnimatorControllerBuilder("Gimmick")
+                .AddLayer("Base", layer => layer
+                    .NewClipState("State", clip => clip
+                        .AddPropertyBinding("Target", typeof(GameObject), "m_IsActive",
+                            AnimationCurve.Constant(0, 1, 0))
+                        .AddPropertyBinding("", typeof(Animator), "RootT.x", AnimationCurve.Constant(0, 1, 1))))
+                .Build();
+
+            var context = new BuildContext(avatar, null, null);
+            var modifications = new AnimatorParsersV2.AnimatorParser(mmdWorldCompatibility: false)
+                .GatherAnimationModifications(context);
+
+            Assert.That(modifications.FloatNodes.Keys, Has.Member(((ComponentOrGameObject)target, "m_IsActive")));
+            Assert.That(modifications.FloatNodes.Keys, Has.Member(((ComponentOrGameObject)animator, "RootT.x")));
+        }
     }
 }

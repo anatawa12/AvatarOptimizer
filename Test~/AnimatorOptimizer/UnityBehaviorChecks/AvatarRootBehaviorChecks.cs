@@ -46,7 +46,7 @@ namespace Anatawa12.AvatarOptimizer.Test.AnimatorOptimizer
             var (animator, model, _) = CreateNestedArmature();
 
             Assert.That(animator.avatarRoot, Is.EqualTo(model.transform));
-            Assert.That(AnimatorAvatarRootUtils.ComputeAvatarRoot(animator), Is.EqualTo(animator.transform));
+            Assert.That(AnimatorAvatarRootUtils.ComputeAvatarRoot(animator), Is.EqualTo(model.transform));
         }
 
         [Test]
