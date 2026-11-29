@@ -6,6 +6,8 @@
         "com.anatawa12.avatar-optimizer.test.runtime",
         "com.anatawa12.avatar-optimizer.internal.animator-optimizer",
         "com.anatawa12.avatar-optimizer.internal.trace-and-optimize-base",
+        "com.anatawa12.avatar-optimizer.internal.utils",
+        "com.anatawa12.avatar-optimizer.editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "nadena.dev.ndmf"
