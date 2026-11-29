@@ -36,7 +36,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
             CollectAvatarRootAnimatorModifications(context, rootNode);
 
             foreach (var child in context.AvatarRootTransform.DirectChildrenEnumerable())
-                WalkForAnimator(child, true, rootNode);
+                WalkForAnimator(context, child, true, rootNode);
 
             OtherMutateComponents(rootNode, context);
             Profiler.EndSample();
@@ -44,7 +44,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
             return rootNode;
         }
 
-        private void WalkForAnimator(Transform transform, bool parentObjectAlwaysActive,
+        private void WalkForAnimator(BuildContext context, Transform transform, bool parentObjectAlwaysActive,
             RootPropModNodeContainer rootNode)
         {
             var gameObject = transform.gameObject;
@@ -67,7 +67,8 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
                 ParseAnimationOrAnimator(animator, objectAlwaysActive, rootNode,
                     () => AddHumanoidModifications(
                         NodesMerger.AnimatorComponentFromController(animator,
-                            ParseAnimatorController(gameObject, animator.runtimeAnimatorController)), animator));
+                            ParseAnimatorController(context.GetAnimatorBindingRoot(animator).gameObject,
+                                animator.runtimeAnimatorController, animator: animator)), animator));
             }
 
             if (transform.TryGetComponent<Animation>(out var animation) && animation.playAutomatically && animation.clip)
@@ -83,7 +84,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
             }
 
             foreach (var child in transform.DirectChildrenEnumerable())
-                WalkForAnimator(child, parentObjectAlwaysActive: objectAlwaysActive, rootNode);
+                WalkForAnimator(context, child, parentObjectAlwaysActive: objectAlwaysActive, rootNode);
         }
 
         private void ParseAnimationOrAnimator(
@@ -209,7 +210,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
             var descriptor = session.AvatarRootObject.GetComponent<VRCAvatarDescriptor>();
             if (descriptor)
             {
-                CollectAvatarDescriptorModifications(modifications, descriptor);
+                CollectAvatarDescriptorModifications(session, modifications, descriptor);
                 hasPlatformAnimations = true;
             }
 #endif
@@ -239,13 +240,14 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
                         (
                             AnimatorWeightState.AlwaysOne,
                             AnimatorLayerBlendingMode.Override,
-                            ParseAnimatorController(session.AvatarRootObject, animator.runtimeAnimatorController)
+                            ParseAnimatorController(session.GetAnimatorBindingRoot(animator).gameObject,
+                                animator.runtimeAnimatorController, animator: animator)
                         )
                     }), alwaysApplied: true);
         }
 
 #if AAO_VRCSDK3_AVATARS
-        private void CollectAvatarDescriptorModifications(RootPropModNodeContainer modifications,
+        private void CollectAvatarDescriptorModifications(BuildContext session, RootPropModNodeContainer modifications,
             VRCAvatarDescriptor descriptor)
         {
             // process playable layers
@@ -258,6 +260,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
                 return;
             }
 
+            var bindingRoot = session.GetAnimatorBindingRoot(animator).gameObject;
             var controllers = VRCSDKUtils.GetAvatarLayerControllers(descriptor);
 
             // parse weight changes
@@ -304,7 +307,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
                     : GetWeightState(defaultWeight, playableWeightChanged[type]);
 
                 var parsedLayer =
-                    ParseAnimatorController(descriptor.gameObject, controllers[type], animatorLayerWeightChanged[type]);
+                    ParseAnimatorController(bindingRoot, controllers[type], animatorLayerWeightChanged[type], animator);
                 playableLayers.Add((weightState, mode, parsedLayer));
             }
 
@@ -428,12 +431,14 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
         public AnimatorControllerNodeContainer ParseAnimatorController(
             GameObject root,
             RuntimeAnimatorController controller,
-            AnimatorWeightChangesList? externallyWeightChanged = null)
+            AnimatorWeightChangesList? externallyWeightChanged = null,
+            Animator? animator = null)
         {
             using (ErrorReport.WithContextObject(controller))
             {
                 var (animatorController, mapping) = ACUtils.GetControllerAndOverrides(controller);
-                return AdvancedParseAnimatorController(root, animatorController, mapping, externallyWeightChanged);
+                return AdvancedParseAnimatorController(root, animatorController, mapping, externallyWeightChanged,
+                    animator);
             }
         }
 
@@ -441,7 +446,8 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
             GameObject root,
             AnimatorController controller,
             IReadOnlyDictionary<AnimationClip, AnimationClip> mapping,
-            AnimatorWeightChangesList? externallyWeightChanged)
+            AnimatorWeightChangesList? externallyWeightChanged,
+            Animator? animator = null)
         {
             Profiler.BeginSample("AdvancedParseAnimatorController");
             var layers = controller.layers;
@@ -466,7 +472,7 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
 
                 weightState = GetWeightState(weightState, wiredLayerSimulatingWeight);
 
-                var parsedLayer = ParseAnimatorControllerLayer(root, controller, mapping, i);
+                var parsedLayer = ParseAnimatorControllerLayer(root, controller, mapping, i, animator);
 
                 parsedLayers[i] = (weightState, layer.blendingMode, parsedLayer);
 
@@ -483,7 +489,8 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
             GameObject root,
             AnimatorController controller,
             IReadOnlyDictionary<AnimationClip, AnimationClip> mapping,
-            int layerIndex)
+            int layerIndex,
+            Animator? animator = null)
         {
             var layer = controller.layers[layerIndex];
 
@@ -494,13 +501,14 @@ namespace Anatawa12.AvatarOptimizer.AnimatorParsersV2
             if (syncedLayer == -1)
             {
                 parsedMotions = ACUtils.AllStates(layer.stateMachine)
-                    .Select(state => (state, _animationParser.ParseMotion(root, state.motion, mapping)));
+                    .Select(state => (state, _animationParser.ParseMotion(root, state.motion, mapping, animator)));
             }
             else
             {
                 parsedMotions = ACUtils.AllStates(controller.layers[syncedLayer].stateMachine)
                     .Select(state =>
-                        (state, _animationParser.ParseMotion(root, layer.GetOverrideMotion(state), mapping)));
+                        (state, _animationParser.ParseMotion(root, layer.GetOverrideMotion(state), mapping,
+                            animator)));
             }
 
             return NodesMerger.Merge<

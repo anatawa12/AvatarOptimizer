@@ -264,6 +264,8 @@ namespace Anatawa12.AvatarOptimizer
             public GCComponentInfo? _info;
             private IDependencyInfo? _dependencyInfo;
 
+            internal BuildContext Session => _collector._session;
+
             public Collector(ComponentDependencyRetriever collector, GCComponentInfoContext componentInfos,
                 Predicate<string> isParameterUsed)
             {

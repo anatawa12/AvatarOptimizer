@@ -1061,6 +1061,19 @@ msgstr "アバターのルートにAnimatorコンポーネントがありませ�
 
 #endregion
 
+#region AnimatorAvatarRoot
+
+msgid "AnimatorAvatarRoot:changed"
+msgstr "最適化によってAnimatorの「Nested Armature」の状態が変わりました"
+
+msgid "AnimatorAvatarRoot:changed:description"
+msgstr 
+"このAnimatorのアニメーションが正しく動作しない可能性があります。\n"
+"Merge Boneなどのコンポーネントでアーマチュアの階層を変更した場合に発生することがあります。\n"
+"AAO Trace and Optimizeのみでこのエラーが出る場合、AAOのバグです！報告してください！"
+
+#endregion
+
 #region OptimizationWarnings
 
 msgid "OptimizationWarnings:multi-pass-rendering-with-same-material"

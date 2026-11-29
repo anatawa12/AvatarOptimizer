@@ -54,11 +54,14 @@ namespace Anatawa12.AvatarOptimizer
         public ComponentInfo? GetComponentMapping(EntityId instanceId) =>
             _componentMapping.TryGetValue(instanceId, out var info) ? info : null;
 
-        public AnimationObjectMapper CreateAnimationMapper(GameObject rootGameObject)
+        public AnimationObjectMapper CreateAnimationMapper(GameObject rootGameObject, Animator? animator = null)
         {
             if (!_beforeTree.TryGetValue(rootGameObject.GetEntityId(), out var beforeTree))
                 throw new InvalidOperationException($"rootGameObject {rootGameObject} is not in the mapping");
-            return new AnimationObjectMapper(rootGameObject, beforeTree, this);
+            BeforeGameObjectTree? animatorBeforeTree = null;
+            if (animator != null && !_beforeTree.TryGetValue(animator.gameObject.GetEntityId(), out animatorBeforeTree))
+                throw new InvalidOperationException($"animator {animator} is not in the mapping");
+            return new AnimationObjectMapper(rootGameObject, beforeTree, this, animator, animatorBeforeTree);
         }
     }
     class BeforeGameObjectTree

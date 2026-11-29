@@ -67,7 +67,8 @@ namespace Anatawa12.AvatarOptimizer.ndmf
                     // invalidate ComponentInfoRegistry cache to support newly added assets
                     AssetDescription.Reload();
                 })
-                .Then.Run(Processors.OptimizationMetrics.CaptureOptimizationMetricsBefore.Instance);
+                .Then.Run(Processors.OptimizationMetrics.CaptureOptimizationMetricsBefore.Instance)
+                .Then.Run(Processors.FetchAnimatorAvatarRootPass.Instance);
 
             mainSequence
                 .WithRequiredExtensions(new[]
@@ -132,6 +133,7 @@ namespace Anatawa12.AvatarOptimizer.ndmf
                             .Then.Run(new Processors.GCDebugPass(InternalGcDebugPosition.PreFinalization))
                             // Finalization part would fix components broke with optimization above
                             .Then.Run(Processors.ApplyBlendShapeGroup.Instance)
+                            .Then.Run(Processors.ValidateAnimatorAvatarRootPass.Instance)
                             .Then.Run(new Processors.GCDebugPass(InternalGcDebugPosition.AtTheEnd))
                         );
                 });

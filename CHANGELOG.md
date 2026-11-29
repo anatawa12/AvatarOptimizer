@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog].
 ### Removed
 
 ### Fixed
+- Animations of Animators with "Nested Armature" hierarchy are processed relative to wrong GameObject `#1832`
+  - This fixes compatibility with [VRC相棒ギミック](https://heartful-factory.booth.pm/items/6380336)
 
 ### Security
 

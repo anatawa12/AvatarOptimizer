@@ -48,7 +48,15 @@ namespace Anatawa12.AvatarOptimizer.APIInternal
         {
             // if AnimatorController is not null, it has side effect
             if (component.runtimeAnimatorController) collector.MarkEntrypoint();
-            
+
+            // Animations (including humanoid) are bound relative to the avatarRoot.
+            // avatarRoot can be a descendant of the Animator if the hierarchy is "Nested Armature".
+            // Unity finds the avatarRoot again on rebind so the path of the avatarRoot is not important,
+            // but the avatarRoot itself must be kept.
+            var bindingRoot = ((ComponentDependencyRetriever.Collector)collector).Session.GetAnimatorBindingRoot(component);
+            if (bindingRoot != component.transform)
+                collector.AddDependency(bindingRoot);
+
             // For sub-animators without humanoid bones, we can't call GetBoneTransform or it will result in an exception.
             if (component.isHuman)
             {
@@ -60,9 +68,9 @@ namespace Anatawa12.AvatarOptimizer.APIInternal
                     // If the bone is moved to out of the hierarchy, it will not be affected by the animator.
                     // however, the Animator component will cache the boneTransform so we need to check before
                     // declaring it as a dependency.
-                    if (!boneTransform.IsChildOf(component.transform)) continue;
+                    if (!boneTransform.IsChildOf(bindingRoot)) continue;
 
-                    collector.AddPathDependency(boneTransform, component.transform);
+                    collector.AddPathDependency(boneTransform, bindingRoot);
                 }
             }
         }

@@ -46,15 +46,22 @@ namespace Anatawa12.AvatarOptimizer.Processors.AnimatorOptimizer
                 switch (component)
                 {
                     case Animator animator:
-                        ProcessController(animator.runtimeAnimatorController, component.gameObject);
+                        ProcessController(animator.runtimeAnimatorController,
+                            context.GetAnimatorBindingRoot(animator).gameObject);
                         break;
 #if AAO_VRCSDK3_AVATARS
                     case VRCAvatarDescriptor avatarDescriptor:
+                    {
+                        // playable layers are played by the Animator on the same GameObject
+                        var bindingRoot = avatarDescriptor.TryGetComponent<Animator>(out var descriptorAnimator)
+                            ? context.GetAnimatorBindingRoot(descriptorAnimator).gameObject
+                            : component.gameObject;
                         foreach (ref var layer in avatarDescriptor.baseAnimationLayers.AsSpan())
-                            ProcessController(layer.animatorController, component.gameObject);
+                            ProcessController(layer.animatorController, bindingRoot);
                         foreach (ref var layer in avatarDescriptor.specialAnimationLayers.AsSpan())
-                            ProcessController(layer.animatorController, component.gameObject);
+                            ProcessController(layer.animatorController, bindingRoot);
                         break;
+                    }
 #endif
                     // do not run animator optimizer with unknown components
                     default:
