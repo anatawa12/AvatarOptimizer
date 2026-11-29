@@ -16,10 +16,13 @@ The format is based on [Keep a Changelog].
 ### Removed
 
 ### Fixed
-- Animations of Animators with "Nested Armature" hierarchy are processed relative to wrong GameObject `#1832`
-  - This fixes compatibility with [VRC相棒ギミック](https://heartful-factory.booth.pm/items/6380336)
 
 ### Security
+
+## [1.9.25-beta.1] - 2026-11-29
+### Fixed
+- Animations of Animators with "Nested Armature" hierarchy are processed relative to wrong GameObject [`#1832`](https://github.com/anatawa12/AvatarOptimizer/pull/1832)
+  - This fixes compatibility with [VRC相棒ギミック](https://heartful-factory.booth.pm/items/6380336)
 
 ## [1.9.24] - 2026-11-27
 ## [1.9.24-rc.1] - 2026-11-25
@@ -2442,7 +2445,8 @@ This release is mistake.
 - Merge Bone
 - Clear Endpoint Position
 
-[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24...HEAD
+[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25-beta.1...HEAD
+[1.9.25-beta.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24...v1.9.25-beta.1
 [1.9.24]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24-rc.1...v1.9.24
 [1.9.24-rc.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24-beta.1...v1.9.24-rc.1
 [1.9.24-beta.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.23...v1.9.24-beta.1
