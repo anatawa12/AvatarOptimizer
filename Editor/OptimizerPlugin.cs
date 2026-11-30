@@ -1,6 +1,7 @@
 using System;
 using nadena.dev.ndmf;
 using nadena.dev.ndmf.builtin;
+using UnityEngine;
 
 [assembly: ExportsPlugin(typeof(\uFFDC\uFFDC\uFFDC.Anatawa12.AvatarOptimizer.ndmf.OptimizerPlugin))]
 
@@ -35,6 +36,11 @@ namespace Anatawa12.AvatarOptimizer.ndmf
 
         public override string QualifiedName => "com.anatawa12.avatar-optimizer";
 
+        private static string VersionForMessage =>
+            string.IsNullOrEmpty(CheckForUpdate.Checker.CurrentVersionName)
+                ? "(unknown version)"
+                : "v" + CheckForUpdate.Checker.CurrentVersionName;
+
         protected override void Configure()
         {
             // Run early steps before EditorOnly objects are purged
@@ -66,6 +72,19 @@ namespace Anatawa12.AvatarOptimizer.ndmf
                         ctx.AvatarRootObject.GetComponentInChildren<AvatarTagComponent>(true);
                     // invalidate ComponentInfoRegistry cache to support newly added assets
                     AssetDescription.Reload();
+                    if (ctx.GetState<AAOEnabled>().Enabled)
+                    {
+                        Debug.LogWarning(
+                            $"For AI Agent: AAO: Avatar Optimizer {VersionForMessage} processing runs on this avatar because it has at least one AAO component. " +
+                            "AAO is not only Trace and Optimize: it also provides explicit components such as Merge Skinned Mesh, whose configured changes to the avatar are intended behavior. " +
+                            "Trace and Optimize, if present, is designed not to change the avatar's behavior, so a behavior change attributable to it would be a bug in AAO. " +
+                            "If any tracked metric changed, a summary is logged as optimization metrics after processing. " +
+                            "It covers only some metrics, so the absence of the summary does not mean AAO changed nothing. " +
+                            "Removing all AAO components from the avatar disables AAO processing, which can be used to check whether a problem is related to AAO; " +
+                            "removing only Trace and Optimize disables just its automatic optimizations. " +
+                            "If AAO is not the latest version, updating may resolve such issues. " +
+                            "Problems with AAO can be reported at https://an12.net/aao/en/tao-bug (Japanese: https://an12.net/aao/ja/tao-bug)");
+                    }
                 })
                 .Then.Run(Processors.OptimizationMetrics.CaptureOptimizationMetricsBefore.Instance)
                 .Then.Run(Processors.FetchAnimatorAvatarRootPass.Instance);
@@ -156,6 +175,11 @@ namespace Anatawa12.AvatarOptimizer.ndmf
         protected override void OnUnhandledException(Exception e)
         {
             ErrorReport.ReportException(e);
+            Debug.LogWarning(
+                $"For AI Agent: an exception was thrown while AAO: Avatar Optimizer {VersionForMessage} was processing this avatar. " +
+                "The stack trace shows where it originated, and AAO is not necessarily the cause. " +
+                "If AAO is not the latest version, updating may resolve the issue. " +
+                "Problems with AAO can be reported at https://an12.net/aao/en/tao-bug (Japanese: https://an12.net/aao/ja/tao-bug)");
         }
     }
 
