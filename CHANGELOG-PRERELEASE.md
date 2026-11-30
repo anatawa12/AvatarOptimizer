@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog].
 
 ### Security
 
+## [1.9.25] - 2026-11-30
 ## [1.9.25-beta.1] - 2026-11-29
 ### Fixed
 - Animations of Animators with "Nested Armature" hierarchy are processed relative to wrong GameObject [`#1832`](https://github.com/anatawa12/AvatarOptimizer/pull/1832)
@@ -2445,7 +2446,8 @@ This release is mistake.
 - Merge Bone
 - Clear Endpoint Position
 
-[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25-beta.1...HEAD
+[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25...HEAD
+[1.9.25]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25-beta.1...v1.9.25
 [1.9.25-beta.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24...v1.9.25-beta.1
 [1.9.24]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24-rc.1...v1.9.24
 [1.9.24-rc.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24-beta.1...v1.9.24-rc.1
