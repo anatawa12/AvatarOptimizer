@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog].
 ### Removed
 
 ### Fixed
+- StackOverflow with models with thousands of islands `#1837`
 
 ### Security
 
