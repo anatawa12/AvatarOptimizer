@@ -16,9 +16,12 @@ The format is based on [Keep a Changelog].
 ### Removed
 
 ### Fixed
-- StackOverflow with models with thousands of islands `#1837`
 
 ### Security
+
+## [1.9.26-beta.1] - 2026-12-13
+### Fixed
+- StackOverflow with models with thousands of islands [`#1837`](https://github.com/anatawa12/AvatarOptimizer/pull/1837)
 
 ## [1.9.25] - 2026-11-30
 ## [1.9.25-beta.1] - 2026-11-29
@@ -2447,7 +2450,8 @@ This release is mistake.
 - Merge Bone
 - Clear Endpoint Position
 
-[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25...HEAD
+[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.26-beta.1...HEAD
+[1.9.26-beta.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25...v1.9.26-beta.1
 [1.9.25]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25-beta.1...v1.9.25
 [1.9.25-beta.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24...v1.9.25-beta.1
 [1.9.24]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24-rc.1...v1.9.24
