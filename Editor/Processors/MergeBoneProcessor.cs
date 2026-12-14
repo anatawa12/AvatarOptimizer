@@ -49,7 +49,9 @@ namespace Anatawa12.AvatarOptimizer.Processors
             }
         }
 
-        protected override void Execute(BuildContext context)
+        protected override void Execute(BuildContext context) => RunPass(context);
+
+        internal static void RunPass(BuildContext context)
         {
             // merge from -> merge into
             Profiler.BeginSample("Create Merge Mapping");
@@ -175,7 +177,7 @@ namespace Anatawa12.AvatarOptimizer.Processors
         }
 #endif
 
-        private void DoBoneMap2(MeshInfo2 meshInfo2, Dictionary<Transform, Transform> mergeMapping,
+        private static void DoBoneMap2(MeshInfo2 meshInfo2, Dictionary<Transform, Transform> mergeMapping,
             BuildContext context, BoneInfoMap<Matrix4x4> primaryBindposes)
         {
             var primaryBones = new ConcurrentDictionary<Transform, Bone>();
@@ -307,7 +309,7 @@ namespace Anatawa12.AvatarOptimizer.Processors
         /// <param name="from"></param>
         /// <param name="to"></param>
         /// <returns></returns>
-        private Matrix4x4 RelativeTransform(Transform from, Transform to)
+        private static Matrix4x4 RelativeTransform(Transform from, Transform to)
         {
             // Same as the following, but supports zero scaling in parent
             // from.worldToLocalMatrix * to.localToWorldMatrix
@@ -325,7 +327,7 @@ namespace Anatawa12.AvatarOptimizer.Processors
             return result;
         }
 
-        private bool ValidBindPose(Matrix4x4 matrix)
+        private static bool ValidBindPose(Matrix4x4 matrix)
         {
             const float SMALL = 0.001f;
             const float BIG = 10000;
