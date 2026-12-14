@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog].
 
 ### Fixed
 - StackOverflow with models with thousands of islands `#1837`
+- Assertion failure with Merge Bone on recent Unity 6 `#1839`
+  - This also fixes BlendShapes of some vertices being transformed incorrectly by Merge Bone
 
 ### Security
 
