@@ -206,6 +206,8 @@ namespace Anatawa12.AvatarOptimizer.Test
             }
 
             Assert.That(failures, Is.Zero, firstFailure);
+
+            context.DeactivateAllExtensionContexts();
         }
     }
 }
