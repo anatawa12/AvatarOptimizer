@@ -42,7 +42,8 @@ namespace Anatawa12.AvatarOptimizer.Processors
                 var debugInfo = GcDebugInfo(context);
                 reportCtx.AddGcDebugInfo(_position, debugInfo, context.AvatarRootObject,
                     context.TryGetMeshInfoFor,
-                    context.GetState<MaterialInformationState>().MaterialInformationByMaterial.Values);
+                    context.GetState<MaterialInformationState>().MaterialInformationByMaterial.Values,
+                    context.GetState<AnimatorAvatarRootState>());
             }
         }
 

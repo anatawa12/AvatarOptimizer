@@ -1,9 +1,31 @@
 msgid ""
 msgstr ""
 "Language: ja-jp\n"
+# Note: '~' will be NBSP
 
 msgid "CheckForUpdate:out-of-date"
 msgstr "Avatar Optimizerの新しいバージョン、{0}が公開されています！(現在 {1})"
+
+msgid "CheckForUpdate:inspector:CurrentVersion"
+msgstr "AAO:~Avatar~Optimizer v{0}"
+
+msgid "CheckForUpdate:inspector:CheckingForUpdate"
+msgstr "更新を確認中..."
+
+msgid "CheckForUpdate:inspector:OutOfDate"
+msgstr "古いバージョンのAAO:~Avatar~Optimizerを使用しています！ 最新バージョンは{0}です。"
+
+msgid "CheckForUpdate:inspector:UsingLatest"
+msgstr "最新バージョンのAAO:~Avatar~Optimizerを使用しています！"
+
+msgid "CheckForUpdate:inspector:CheckForUpdate"
+msgstr "更新を確認する"
+
+msgid "CheckForUpdate:inspector:CheckForUpdateDisabled"
+msgstr "更新の確認が無効化されています！ バージョンはご自身で確認してください。"
+
+msgid "CheckForUpdate:inspector:EnableCheckForUpdate"
+msgstr "更新の確認を有効化する"
 
 msgid "OptimizationMetrics:Results"
 msgstr "AAOによる最適化結果:\n{0}"
@@ -1036,6 +1058,19 @@ msgstr "Animator Layer Controlに未知のレイヤー'{0}'が指定されてい
 
 msgid "AnimatorParser:AnimatorNotFoundOnAvatarRoot"
 msgstr "アバターのルートにAnimatorコンポーネントがありません。"
+
+#endregion
+
+#region AnimatorAvatarRoot
+
+msgid "AnimatorAvatarRoot:changed"
+msgstr "最適化によってAnimatorの「Nested Armature」の状態が変わりました"
+
+msgid "AnimatorAvatarRoot:changed:description"
+msgstr 
+"このAnimatorのアニメーションが正しく動作しない可能性があります。\n"
+"Merge Boneなどのコンポーネントでアーマチュアの階層を変更した場合に発生することがあります。\n"
+"AAO Trace and Optimizeのみでこのエラーが出る場合、AAOのバグです！報告してください！"
 
 #endregion
 

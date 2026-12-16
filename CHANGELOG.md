@@ -10,18 +10,52 @@ The format is based on [Keep a Changelog].
 ### Added
 
 ### Changed
-- Work around a VRC Avatar Descriptor inspector bug where the "Use All Tracking Keys" toggle becomes unclickable when components are attached to the avatar root `#1816`
-  - Although the heading mentions AAO components, this issue can also be triggered by other components, including Unity built-in components such as Colliders. Therefore, I consider this a VRCSDK bug rather than an issue with our components.
-  - For details about the VRCSDK bug, see [this Canny post](https://feedback.vrchat.com/sdk-bug-reports/p/3106-use-all-tracking-keys-toggle-may-be-unclickable-and-the-left-half-of-field).
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
-- Remove Mesh by Mask may not work for meshes with UV near 0 `#1818`
+- StackOverflow with models with thousands of islands `#1837`
+- Assertion failure with Merge Bone on recent Unity 6 `#1839`
+  - This also fixes BlendShapes of some vertices being transformed incorrectly by Merge Bone
 
 ### Security
+
+## [1.9.25] - 2026-11-30
+### Fixed
+- Animations of Animators with "Nested Armature" hierarchy are processed relative to wrong GameObject [`#1832`](https://github.com/anatawa12/AvatarOptimizer/pull/1832)
+  - This fixes compatibility with [VRC相棒ギミック](https://heartful-factory.booth.pm/items/6380336)
+
+## [1.9.24] - 2026-11-27
+### Fixed
+- Small fixes for Preview system and removal provider API [`#1831`](https://github.com/anatawa12/AvatarOptimizer/pull/1831)
+  - Small memory leaks
+  - Inaccurate preview and API result for Remove Mesh By Box
+  - Mesh removal preview fails with an exception in rare cases
+
+## [1.9.23] - 2026-11-17
+### Added
+- Version information on each component [`#1820`](https://github.com/anatawa12/AvatarOptimizer/pull/1820)
+
+### Changed
+- Reduce unnecessary mesh removal preview updates. [`#1819`](https://github.com/anatawa12/AvatarOptimizer/pull/1819)
+
+### Fixed
+- Fixed a mesh leak in Remove Mesh by Box previews. [`#1819`](https://github.com/anatawa12/AvatarOptimizer/pull/1819)
+- Fixed UV channel selection in Remove Mesh by UV Tile previews. [`#1819`](https://github.com/anatawa12/AvatarOptimizer/pull/1819)
+- Global PhysBone Colliders with VRCSDK 3.10.5 can be removed [`#1823`](https://github.com/anatawa12/AvatarOptimizer/pull/1823)
+  - AAO only supports VRCSDK 3.10.4 Global PhysBone Colliders for bug.
+- Target Transform of VRC Raycast (VRCSDK 3.10.5 feature) can be removed [`#1825`](https://github.com/anatawa12/AvatarOptimizer/pull/1825)
+
+## [1.9.22] - 2026-11-10
+### Changed
+- Work around a VRC Avatar Descriptor inspector bug where the "Use All Tracking Keys" toggle becomes unclickable when components are attached to the avatar root [`#1816`](https://github.com/anatawa12/AvatarOptimizer/pull/1816)
+  - Although the heading mentions AAO components, this issue can also be triggered by other components, including Unity built-in components such as Colliders. Therefore, I consider this a VRCSDK bug rather than an issue with our components.
+  - For details about the VRCSDK bug, see [this Canny post](https://feedback.vrchat.com/sdk-bug-reports/p/3106-use-all-tracking-keys-toggle-may-be-unclickable-and-the-left-half-of-field).
+
+### Fixed
+- Remove Mesh by Mask may not work for meshes with UV near 0 [`#1818`](https://github.com/anatawa12/AvatarOptimizer/pull/1818)
 
 ## [1.9.21] - 2026-10-30
 ### Added
@@ -1554,7 +1588,11 @@ The format is based on [Keep a Changelog].
 - Merge Bone
 - Clear Endpoint Position
 
-[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.21...HEAD
+[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25...HEAD
+[1.9.25]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24...v1.9.25
+[1.9.24]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.23...v1.9.24
+[1.9.23]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.22...v1.9.23
+[1.9.22]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.21...v1.9.22
 [1.9.21]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.20...v1.9.21
 [1.9.20]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.19...v1.9.20
 [1.9.19]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.18...v1.9.19

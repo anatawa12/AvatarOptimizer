@@ -38,10 +38,12 @@ namespace Anatawa12.AvatarOptimizer.EditModePreview
                 }
 
                 Renderer renderer;
-                if (component.TryGetComponent<SkinnedMeshRenderer>(out var skinned) && skinned.sharedMesh != null)
+                // We don't check sharedMesh here since it is not observed for target groups.
+                // Mesh changes are handled by Refresh with RenderAspects.Mesh, and null mesh is handled in Process.
+                if (component.TryGetComponent<SkinnedMeshRenderer>(out var skinned))
                     renderer = skinned;
                 else if (component.TryGetComponent<MeshRenderer>(out var basic) &&
-                         component.TryGetComponent<MeshFilter>(out var meshFilter) && meshFilter.sharedMesh != null)
+                         component.TryGetComponent<MeshFilter>(out _))
                     renderer = basic;
                 else
                     continue;
@@ -89,8 +91,24 @@ namespace Anatawa12.AvatarOptimizer.EditModePreview
         where T : EditSkinnedMeshComponent
     {
         private Mesh? _duplicated;
+        private readonly ComputeContext _context = new("AAO mesh removal preview");
 
-        RenderAspects IRenderFilterNode.WhatChanged => RenderAspects.Mesh | RenderAspects.Shapes;
+        private RenderAspects _whatChanged = RenderAspects.Mesh | RenderAspects.Shapes;
+        RenderAspects IRenderFilterNode.WhatChanged => _whatChanged;
+        protected virtual RenderAspects ReadAspects => RenderAspects.Mesh;
+
+        public Task<IRenderFilterNode?> Refresh(
+            IEnumerable<(Renderer, Renderer)> proxyPairs, ComputeContext context, RenderAspects updatedAspects)
+        {
+            if (!_context.IsInvalidated && (updatedAspects & ReadAspects) == 0)
+            {
+                _context.Invalidates(context);
+                _whatChanged = 0;
+                return Task.FromResult<IRenderFilterNode?>(this);
+            }
+
+            return Task.FromResult<IRenderFilterNode?>(null);
+        }
 
         protected abstract ValueTask<bool> Process(
             Renderer original,
@@ -105,38 +123,48 @@ namespace Anatawa12.AvatarOptimizer.EditModePreview
             [NotNull] T[] components,
             ComputeContext context)
         {
-            UnityEngine.Profiling.Profiler.BeginSample($"RemoveMeshByBlendShapeRendererNode.Process({original.name})");
+            _context.Invalidates(context);
+            UnityEngine.Profiling.Profiler.BeginSample($"{GetType().Name}.Process({original.name})");
 
-            Mesh duplicated;
+            Mesh? duplicated = null;
+            try
             {
-                if (proxy is SkinnedMeshRenderer skinned)
                 {
-                    duplicated = Object.Instantiate(skinned.sharedMesh);
-                    duplicated.name = skinned.sharedMesh.name + " (AAO Generated)";
+                    // the renderer may have no mesh. we don't exclude such renderers in GetTargetGroups
+                    if (proxy is SkinnedMeshRenderer skinned && skinned.sharedMesh != null)
+                    {
+                        duplicated = Object.Instantiate(skinned.sharedMesh);
+                        duplicated.name = skinned.sharedMesh.name + " (AAO Generated)";
+                    }
+                    else if (proxy is MeshRenderer && proxy.TryGetComponent<MeshFilter>(out var meshFilter) &&
+                             meshFilter.sharedMesh != null)
+                    {
+                        duplicated = Object.Instantiate(meshFilter.sharedMesh);
+                        duplicated.name = meshFilter.sharedMesh.name + " (AAO Generated)";
+                    }
+                    else
+                    {
+                        return;
+                    }
                 }
-                else if (proxy is MeshRenderer && proxy.TryGetComponent<MeshFilter>(out var meshFilter))
+
+                if (await Process(original, proxy, components, duplicated, _context))
                 {
-                    duplicated = Object.Instantiate(meshFilter.sharedMesh);
-                    duplicated.name = meshFilter.sharedMesh.name + " (AAO Generated)";
-                }
-                else
-                {
-                    UnityEngine.Profiling.Profiler.EndSample();
-                    return;
+                    if (proxy is SkinnedMeshRenderer skinned)
+                        skinned.sharedMesh = duplicated;
+                    else if (proxy is MeshRenderer && proxy.TryGetComponent<MeshFilter>(out var meshFilter))
+                        meshFilter.sharedMesh = duplicated;
+
+                    _duplicated = duplicated;
+                    duplicated = null; // ownership moved to _duplicated
                 }
             }
-
-            if (await Process(original, proxy, components, duplicated, context))
+            finally
             {
-                if (proxy is SkinnedMeshRenderer skinned)
-                    skinned.sharedMesh = duplicated;
-                else if (proxy is MeshRenderer && proxy.TryGetComponent<MeshFilter>(out var meshFilter))
-                    meshFilter.sharedMesh = duplicated;
-
-                _duplicated = duplicated;
+                // the mesh is not used if Process returned false or threw an exception
+                if (duplicated != null) Object.DestroyImmediate(duplicated);
+                UnityEngine.Profiling.Profiler.EndSample();
             }
-
-            UnityEngine.Profiling.Profiler.EndSample();
         }
 
         void IRenderFilterNode.OnFrame(Renderer original, Renderer proxy)

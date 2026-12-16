@@ -1417,6 +1417,175 @@ namespace Anatawa12.AvatarOptimizer.Test.E2E
 
             Assert.That(testComponent != null, "testComponent != null");
         }
+
+        // Animations of Animator with "Nested Armature" are bound relative to Animator.avatarRoot,
+        // which is a descendant of the Animator. AAO should map animation paths relative to it.
+        [Test]
+        public void PR1832_NestedArmatureChildAnimatorAnimationPathsAreRelativeToAvatarRoot()
+        {
+            var avatar = TestUtils.NewAvatar();
+            TestUtils.SetFxLayer(avatar, new AnimatorController());
+            avatar.AddComponent<TraceAndOptimize>();
+
+            // Gimmick (Animator)
+            //  `- Model
+            //      `- Armature
+            //          +- Hips
+            //          |   ... (humanoid armature)
+            //          `- Intermediate (MergeBone)
+            //              `- Target (Mesh Renderer)
+            var gimmick = Utils.NewGameObject("Gimmick", avatar.transform);
+            var model = Utils.NewGameObject("Model", gimmick.transform);
+            var hips = CreateHumanoidArmature(model.transform);
+            var intermediate = Utils.NewGameObject("Intermediate", hips);
+            var target = Utils.NewGameObject("Target", intermediate.transform);
+            target.AddComponent<MeshFilter>().sharedMesh = TestUtils.NewCubeMesh();
+            target.AddComponent<MeshRenderer>().sharedMaterial = new Material(Shader.Find("Standard"));
+            // keep the name of Target to check the path
+            intermediate.AddComponent<MergeBone>().avoidNameConflict = false;
+
+            var animator = gimmick.AddComponent<Animator>();
+            animator.avatar = BuildHumanAvatar(model);
+            Assert.That(animator.isHuman, "precondition: humanoid");
+            Assert.That(animator.avatarRoot, Is.EqualTo(model.transform), "precondition: nested armature");
+            animator.runtimeAnimatorController = new AnimatorControllerBuilder("Gimmick")
+                .AddLayer("Base", layer => layer
+                    .NewClipState("Toggle", clip => clip
+                        // animates to active (initial value) since T&O removes always inactive objects
+                        .AddPropertyBinding("Armature/Hips/Intermediate/Target", typeof(GameObject), "m_IsActive",
+                            AnimationCurve.Constant(0, 1, 1))
+                        // humanoid curves target the Animator itself with the root path
+                        .AddPropertyBinding("", typeof(Animator), "RootT.x", AnimationCurve.Constant(0, 1, 1))
+                        .AddPropertyBinding("", typeof(Animator), "Spine Front-Back",
+                            AnimationCurve.Constant(0, 1, 0.5f))))
+                .Build();
+
+            LogTestUtility.Test(_ => AvatarProcessor.ProcessAvatar(avatar));
+
+            Assert.That(intermediate == null, "Intermediate should be merged by MergeBone");
+            Assert.That(target != null, "Target should not be removed");
+            Assert.That(target.transform.parent, Is.EqualTo(hips));
+
+            var resultController = (AnimatorController)animator.runtimeAnimatorController;
+            var resultClip = (AnimationClip)resultController.layers[0].stateMachine.states[0].state.motion;
+            var bindings = AnimationUtility.GetCurveBindings(resultClip);
+            Assert.That(bindings.Select(x => (x.path, x.type, x.propertyName)), Is.EquivalentTo(new[]
+            {
+                ("Armature/Hips/Target", typeof(GameObject), "m_IsActive"),
+                ("", typeof(Animator), "RootT.x"),
+                ("", typeof(Animator), "Spine Front-Back"),
+            }));
+
+            // Creates Armature / Hips / ... with T-pose humanoid bones under the root, and returns Hips.
+            // The names of GameObjects are the names of HumanBodyBones.
+            static Transform CreateHumanoidArmature(Transform root)
+            {
+                var armature = Utils.NewGameObject("Armature", root).transform;
+
+                Transform Bone(HumanBodyBones bone, Transform parent, float x, float y)
+                {
+                    var transform = Utils.NewGameObject(bone.ToString(), parent).transform;
+                    transform.localPosition = new Vector3(x, y, 0);
+                    return transform;
+                }
+
+                var hips = Bone(HumanBodyBones.Hips, armature, 0, 1);
+                var spine = Bone(HumanBodyBones.Spine, hips, 0, 0.1f);
+                var chest = Bone(HumanBodyBones.Chest, spine, 0, 0.15f);
+                var neck = Bone(HumanBodyBones.Neck, chest, 0, 0.2f);
+                Bone(HumanBodyBones.Head, neck, 0, 0.1f);
+
+                foreach (var (side, sign) in new[] { ("Left", -1f), ("Right", 1f) })
+                {
+                    HumanBodyBones Sided(string name) => (HumanBodyBones)Enum.Parse(typeof(HumanBodyBones), side + name);
+
+                    var upperLeg = Bone(Sided("UpperLeg"), hips, sign * 0.1f, -0.05f);
+                    var lowerLeg = Bone(Sided("LowerLeg"), upperLeg, 0, -0.4f);
+                    Bone(Sided("Foot"), lowerLeg, 0, -0.4f);
+
+                    var shoulder = Bone(Sided("Shoulder"), chest, sign * 0.05f, 0.15f);
+                    var upperArm = Bone(Sided("UpperArm"), shoulder, sign * 0.1f, 0);
+                    var lowerArm = Bone(Sided("LowerArm"), upperArm, sign * 0.25f, 0);
+                    Bone(Sided("Hand"), lowerArm, sign * 0.25f, 0);
+                }
+
+                return hips;
+            }
+
+            static Avatar BuildHumanAvatar(GameObject root)
+            {
+                var transforms = root.GetComponentsInChildren<Transform>(true);
+                var human = transforms
+                    .Where(t => Enum.TryParse<HumanBodyBones>(t.name, out _))
+                    .Select(t => new HumanBone
+                    {
+                        boneName = t.name,
+                        humanName = HumanTrait.BoneName[(int)Enum.Parse(typeof(HumanBodyBones), t.name)],
+                        limit = new HumanLimit { useDefaultValues = true },
+                    })
+                    .ToArray();
+                var skeleton = transforms
+                    .Select(t => new SkeletonBone
+                    {
+                        name = t.name,
+                        position = t.localPosition,
+                        rotation = t.localRotation,
+                        scale = t.localScale,
+                    })
+                    .ToArray();
+
+                var avatar = AvatarBuilder.BuildHumanAvatar(root, new HumanDescription
+                {
+                    human = human,
+                    skeleton = skeleton,
+                    upperArmTwist = 0.5f,
+                    lowerArmTwist = 0.5f,
+                    upperLegTwist = 0.5f,
+                    lowerLegTwist = 0.5f,
+                    armStretch = 0.05f,
+                    legStretch = 0.05f,
+                    feetSpacing = 0,
+                    hasTranslationDoF = false,
+                });
+                Assert.That(avatar.isValid, "precondition: valid humanoid avatar");
+                return avatar;
+            }
+        }
+
+        // The avatarRoot of the Animator with "Nested Armature" should not be merged by automatic MergeBone.
+        // Merging the avatarRoot renames its children, so no transforms match the skeleton and the avatarRoot changes.
+        // This test uses generic Avatar since humanoid bones keep the avatarRoot as a part of their paths.
+        [Test]
+        public void PR1832_NestedArmatureAvatarRootIsNotMerged()
+        {
+            var avatar = TestUtils.NewAvatar();
+            TestUtils.SetFxLayer(avatar, new AnimatorController());
+            avatar.AddComponent<TraceAndOptimize>();
+
+            // Gimmick (Animator) / Model / Target
+            var gimmick = Utils.NewGameObject("Gimmick", avatar.transform);
+            var model = Utils.NewGameObject("Model", gimmick.transform);
+            var target = Utils.NewGameObject("Target", model.transform);
+            target.AddComponent<MeshFilter>().sharedMesh = TestUtils.NewCubeMesh();
+            target.AddComponent<MeshRenderer>().sharedMaterial = new Material(Shader.Find("Standard"));
+
+            var animator = gimmick.AddComponent<Animator>();
+            animator.avatar = AvatarBuilder.BuildGenericAvatar(model, "");
+            Assert.That(animator.avatarRoot, Is.EqualTo(model.transform), "precondition: nested armature");
+            animator.runtimeAnimatorController = new AnimatorControllerBuilder("Gimmick")
+                .AddLayer("Base", layer => layer
+                    .NewClipState("Toggle", clip => clip
+                        // animates to active (initial value) since T&O removes always inactive objects
+                        .AddPropertyBinding("Target", typeof(GameObject), "m_IsActive",
+                            AnimationCurve.Constant(0, 1, 1))))
+                .Build();
+
+            LogTestUtility.Test(_ => AvatarProcessor.ProcessAvatar(avatar));
+
+            Assert.That(model != null, "Model (avatarRoot) should not be merged");
+            Assert.That(target.transform.parent, Is.EqualTo(model.transform));
+            Assert.That(target.name, Is.EqualTo("Target"));
+        }
         #endregion
     }
 }

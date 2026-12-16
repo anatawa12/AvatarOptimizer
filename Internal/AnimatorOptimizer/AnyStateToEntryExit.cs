@@ -176,9 +176,13 @@ namespace Anatawa12.AvatarOptimizer.Processors.AnimatorOptimizer
                 var defaultClip = defaultState.motion as AnimationClip;
                 if (defaultClip == null) return false; // WD=off and no motion is weird so we reject it
 
-                static bool IsMeaningfulBinding(AnimationClip clip, EditorCurveBinding binding, GameObject? rootGameObject)
+                static bool IsMeaninglessBinding(AnimationClip clip, EditorCurveBinding binding, GameObject? rootGameObject)
                 {
                     if (rootGameObject == null) return false; // we can't check no-op without rootGameObject
+                    // Bindings for Animator at the root path, like humanoid muscles or parameters, target the Animator
+                    // itself even if the root GameObject is not the GameObject of the Animator (Nested Armature).
+                    // We cannot get the current value of Animator so it's not no-op.
+                    if (binding.path == "" && binding.type == typeof(Animator)) return false;
                     var component = Utils.GetAnimatedObject(rootGameObject, binding, clip);
                     if (component == null) return true; // target is not exist: no-op
 
@@ -215,10 +219,10 @@ namespace Anatawa12.AvatarOptimizer.Processors.AnimatorOptimizer
                 }
 
                 var meaningfulDefaultStateCurveBindings = AnimationUtility.GetCurveBindings(defaultClip)
-                    .Where(x => !IsMeaningfulBinding(defaultClip, x, rootGameObject))
+                    .Where(x => !IsMeaninglessBinding(defaultClip, x, rootGameObject))
                     .ToArray();
                 var meaningfulDefaultStateObjectReferenceCurveBindings = AnimationUtility.GetObjectReferenceCurveBindings(defaultClip)
-                    .Where(x => !IsMeaningfulBinding(defaultClip, x, rootGameObject))
+                    .Where(x => !IsMeaninglessBinding(defaultClip, x, rootGameObject))
                     .ToArray();
 
                 if (meaningfulDefaultStateCurveBindings.Length != 0

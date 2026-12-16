@@ -443,7 +443,8 @@ internal class BugReportHelper : EditorWindow
     }
 #endif
 
-    public static string CollectAvatarInfo(GameObject clonedAvatar, Func<Renderer, MeshInfo2?>? tryGetMeshInfoFor = null)
+    public static string CollectAvatarInfo(GameObject clonedAvatar, Func<Renderer, MeshInfo2?>? tryGetMeshInfoFor = null,
+        AnimatorAvatarRootState? avatarRootState = null)
     {
         tryGetMeshInfoFor ??= _ => null;
         // Avatr Info file consists is something like:
@@ -501,6 +502,13 @@ internal class BugReportHelper : EditorWindow
                 switch (component)
                 {
                     // unity components
+                    case Animator animator:
+                        builder.AppendLine($"    avatar: {(animator.avatar != null ? animator.avatar.name : "<None>")}");
+                        builder.AppendLine($"    isHuman: {animator.isHuman}");
+                        if (avatarRootState != null && avatarRootState.TryGetCaptured(animator, out var capturedRoot))
+                            builder.AppendLine($"    avatarRoot(captured): {capturedRoot}");
+                        builder.AppendLine($"    avatarRoot(current): {AnimatorAvatarRootUtils.ComputeAvatarRoot(animator)}");
+                        break;
                     case MeshFilter meshFilter:
                         MeshInfo(meshFilter.sharedMesh);
                         break;
@@ -1301,10 +1309,12 @@ internal class Context
     }
 
     public void AddGcDebugInfo(InternalGcDebugPosition position, string collectDataToString, GameObject root,
-        Func<Renderer, MeshInfo2?> tryGetMeshInfoFor, IEnumerable<MaterialInformation> materials)
+        Func<Renderer, MeshInfo2?> tryGetMeshInfoFor, IEnumerable<MaterialInformation> materials,
+        AnimatorAvatarRootState avatarRootState)
     {
         ReportFile.AddFile($"GCDebug.{position}.tree.txt", collectDataToString);
-        ReportFile.AddFile($"AvatarInfo.{position}.tree.txt", BugReportHelper.CollectAvatarInfo(root, tryGetMeshInfoFor));
+        ReportFile.AddFile($"AvatarInfo.{position}.tree.txt",
+            BugReportHelper.CollectAvatarInfo(root, tryGetMeshInfoFor, avatarRootState));
         ReportFile.AddFile($"MaterialInformation.{position}.tree.txt", 
             BugReportHelper.MaterialInformation(root.transform, materials));
     }

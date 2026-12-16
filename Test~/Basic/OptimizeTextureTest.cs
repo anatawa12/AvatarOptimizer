@@ -140,6 +140,61 @@ public class OptimizeTextureTest
         AssertIsland(result, tileU, tileV, flipU, flipV);
     }
 
+    // https://github.com/anatawa12/AvatarOptimizer/issues/1836
+    // Stackoverflow with thousands of islands
+    [Test]
+    public void CreateIslands_ManyIslands()
+    {
+        const int columns = 200;
+        const int rows = 100;
+        const int islandCount = columns * rows;
+
+        var vertices = new Vector3[islandCount * 3];
+        var uv = new Vector2[islandCount * 3];
+        var triangles = new int[islandCount * 3];
+        for (var i = 0; i < islandCount; i++)
+        {
+            var u = (i % columns + 0.25f) / columns;
+            var v = (i / columns + 0.25f) / rows;
+            uv[i * 3 + 0] = new Vector2(u, v);
+            uv[i * 3 + 1] = new Vector2(u + 0.5f / columns, v);
+            uv[i * 3 + 2] = new Vector2(u, v + 0.5f / rows);
+            triangles[i * 3 + 0] = i * 3 + 0;
+            triangles[i * 3 + 1] = i * 3 + 1;
+            triangles[i * 3 + 2] = i * 3 + 2;
+        }
+
+        var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+        mesh.vertices = vertices;
+        mesh.uv = uv;
+        mesh.triangles = triangles;
+        using var meshInfo2 = new MeshInfo2(TestUtils.NewSkinnedMeshRenderer(mesh));
+
+        // Run on a thread with a small stack so per-island stack growth overflows
+        // regardless of how large the editor's main thread stack is.
+        List<OptimizeTextureImpl.AtlasIsland> result = null;
+        Exception exception = null;
+        var thread = new System.Threading.Thread(() =>
+        {
+            try
+            {
+                result = OptimizeTextureImpl.CreateIslands(
+                    new[] { new OptimizeTextureImpl.UVID(meshInfo2, 0, UVChannel.UV0) },
+                    TextureWrapMode.Repeat, TextureWrapMode.Repeat);
+            }
+            catch (Exception e)
+            {
+                exception = e;
+            }
+        }, maxStackSize: 256 * 1024);
+        thread.Start();
+        thread.Join();
+
+        Assert.That(exception, Is.Null);
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result.Count, Is.EqualTo(islandCount));
+    }
+
     #region Helpers
 
     private MeshInfo2 GetMesh(string name)

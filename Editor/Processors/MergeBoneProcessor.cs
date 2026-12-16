@@ -6,7 +6,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using Anatawa12.AvatarOptimizer.Processors.SkinnedMeshes;
 using nadena.dev.ndmf;
+using Unity.Burst;
 using Unity.Collections;
+using Unity.Jobs;
 using UnityEngine;
 using UnityEngine.Profiling;
 using Object = UnityEngine.Object;
@@ -49,7 +51,9 @@ namespace Anatawa12.AvatarOptimizer.Processors
             }
         }
 
-        protected override void Execute(BuildContext context)
+        protected override void Execute(BuildContext context) => RunPass(context);
+
+        internal static void RunPass(BuildContext context)
         {
             // merge from -> merge into
             Profiler.BeginSample("Create Merge Mapping");
@@ -175,7 +179,7 @@ namespace Anatawa12.AvatarOptimizer.Processors
         }
 #endif
 
-        private void DoBoneMap2(MeshInfo2 meshInfo2, Dictionary<Transform, Transform> mergeMapping,
+        private static void DoBoneMap2(MeshInfo2 meshInfo2, Dictionary<Transform, Transform> mergeMapping,
             BuildContext context, BoneInfoMap<Matrix4x4> primaryBindposes)
         {
             var primaryBones = new ConcurrentDictionary<Transform, Bone>();
@@ -213,8 +217,13 @@ namespace Anatawa12.AvatarOptimizer.Processors
             Profiler.BeginSample("Optimize Bindpose Phase 1");
 
             // Optimization 1: if vertex is affected by only one bone, we can merge to one weight
-            Parallel.ForEach(meshInfo2.Vertices, vertex =>
+            var vertices = meshInfo2.Vertices;
+            // NativeArrays in BlendShapeBuffer must not be touched from managed threads, so we only collect
+            // matrices here and apply them to BlendShape deltas with jobs later.
+            var vertexMatrices = new Matrix4x4?[vertices.Count];
+            Parallel.For(0, vertices.Count, vertexIndex =>
             {
+                var vertex = vertices[vertexIndex];
                 var singleBoneTransform = vertex.BoneWeights.Select(x => x.bone.Transform)
                     .DistinctSingleOrDefaultIfNoneOrMultiple<Transform?>(ReferenceEqualityComparer.Instance);
                 if (singleBoneTransform is null) return;
@@ -241,22 +250,7 @@ namespace Anatawa12.AvatarOptimizer.Processors
                 var tangentVec3 = transBindPose.MultiplyPoint3x3(vertex.Tangent);
                 vertex.Tangent = new Vector4(tangentVec3.x, tangentVec3.y, tangentVec3.z, vertex.Tangent.w);
 
-                var buffer = vertex.BlendShapeBuffer;
-                var bufferVertexIndex = vertex.BlendShapeBufferVertexIndex;
-
-                static void ApplyMatrixToArray(Matrix4x4 matrix, NativeArray<Vector3>[] arrayArray, int index)
-                {
-                    foreach (var array1 in arrayArray)
-                    {
-                        // Why NativeArray<Vector3>.[array] is not readonly accessor?
-                        var array = array1;
-                        array[index] = matrix.MultiplyPoint3x3(array[index]);
-                    }
-                }
-
-                ApplyMatrixToArray(transBindPose, buffer.DeltaVertices, bufferVertexIndex);
-                ApplyMatrixToArray(transBindPose, buffer.DeltaNormals, bufferVertexIndex);
-                ApplyMatrixToArray(transBindPose, buffer.DeltaTangents, bufferVertexIndex);
+                vertexMatrices[vertexIndex] = transBindPose;
 
                 var weightSum = vertex.BoneWeights.Select(x => x.weight).Sum();
                 // I want weightSum to be 1.0 but it may not.
@@ -266,6 +260,10 @@ namespace Anatawa12.AvatarOptimizer.Processors
                 vertex.BoneWeights.Add((finalBone, weightSum));
             });
 
+            Profiler.EndSample();
+
+            Profiler.BeginSample("Optimize Bindpose Phase 1: BlendShape");
+            ApplyMatricesToBlendShapes(vertices, vertexMatrices);
             Profiler.EndSample();
 
             Profiler.BeginSample("Optimize Bindpose Phase 2");
@@ -299,6 +297,75 @@ namespace Anatawa12.AvatarOptimizer.Processors
             Profiler.EndSample();
         }
 
+        private static void ApplyMatricesToBlendShapes(IReadOnlyList<Vertex> vertices, Matrix4x4?[] vertexMatrices)
+        {
+            // Vertices duplicated by Merge Material etc. share the same buffer index,
+            // so each (buffer, index) must be transformed only once.
+            var matricesByBuffer = new Dictionary<BlendShapeBuffer, (NativeArray<Matrix4x4> matrices, bool[] assigned)>();
+            try
+            {
+                for (var i = 0; i < vertices.Count; i++)
+                {
+                    if (vertexMatrices[i] is not { } matrix) continue;
+                    var vertex = vertices[i];
+                    var buffer = vertex.BlendShapeBuffer;
+                    if (buffer.DeltaVertices.Length == 0) continue;
+
+                    if (!matricesByBuffer.TryGetValue(buffer, out var entry))
+                    {
+                        var matrices = new NativeArray<Matrix4x4>(buffer.VertexCount, Allocator.TempJob,
+                            NativeArrayOptions.UninitializedMemory);
+                        for (var j = 0; j < matrices.Length; j++) matrices[j] = Matrix4x4.identity;
+                        matricesByBuffer.Add(buffer, entry = (matrices, new bool[buffer.VertexCount]));
+                    }
+
+                    var index = vertex.BlendShapeBufferVertexIndex;
+                    if (entry.assigned[index])
+                    {
+                        if (entry.matrices[index] != matrix)
+                            Debug.LogWarning(
+                                $"MergeBone: vertices sharing a BlendShape buffer index got different bindpose matrices. " +
+                                $"BlendShape of the vertex may be broken. (index: {index})");
+                        continue;
+                    }
+
+                    entry.assigned[index] = true;
+                    var nativeMatrices = entry.matrices;
+                    nativeMatrices[index] = matrix;
+                }
+
+                var handles = new List<JobHandle>();
+                foreach (var (buffer, (matrices, _)) in matricesByBuffer)
+                {
+                    foreach (var deltas in buffer.DeltaVertices.Concat(buffer.DeltaNormals).Concat(buffer.DeltaTangents))
+                    {
+                        handles.Add(new ApplyMatrixJob
+                        {
+                            matrices = matrices,
+                            deltas = deltas,
+                        }.Schedule(deltas.Length, 64));
+                    }
+                }
+
+                using var handleArray = new NativeArray<JobHandle>(handles.ToArray(), Allocator.Temp);
+                JobHandle.CombineDependencies(handleArray).Complete();
+            }
+            finally
+            {
+                foreach (var (matrices, _) in matricesByBuffer.Values)
+                    matrices.Dispose();
+            }
+        }
+
+        [BurstCompile]
+        private struct ApplyMatrixJob : IJobParallelFor
+        {
+            [ReadOnly] public NativeArray<Matrix4x4> matrices;
+            public NativeArray<Vector3> deltas;
+
+            public void Execute(int index) => deltas[index] = matrices[index].MultiplyPoint3x3(deltas[index]);
+        }
+
         /// <summary>
         /// Compute relative transform from one transform to another.
         ///
@@ -307,7 +374,7 @@ namespace Anatawa12.AvatarOptimizer.Processors
         /// <param name="from"></param>
         /// <param name="to"></param>
         /// <returns></returns>
-        private Matrix4x4 RelativeTransform(Transform from, Transform to)
+        private static Matrix4x4 RelativeTransform(Transform from, Transform to)
         {
             // Same as the following, but supports zero scaling in parent
             // from.worldToLocalMatrix * to.localToWorldMatrix
@@ -325,7 +392,7 @@ namespace Anatawa12.AvatarOptimizer.Processors
             return result;
         }
 
-        private bool ValidBindPose(Matrix4x4 matrix)
+        private static bool ValidBindPose(Matrix4x4 matrix)
         {
             const float SMALL = 0.001f;
             const float BIG = 10000;
