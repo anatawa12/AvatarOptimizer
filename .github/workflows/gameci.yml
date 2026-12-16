@@ -5,7 +5,12 @@ on:
   push:
     branches: [ master, master-*, workflow-tests/*, ci-unity-6000.5 ]
   pull_request_target: {}
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      ssh:
+        description: 'matrix name to log in with ssh for debugging, e.g. 2022.3.22f1-latest'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -149,6 +154,11 @@ jobs:
           path: Library
           key: Library-${{ matrix.name }}
           restore-keys: Library-${{ matrix.name }}
+
+      - uses: anatawa12/sh-actions/ssh-debug@master
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.ssh == matrix.name }}
+        with:
+          actor: anatawa12
 
       - uses: anatawa12/unity-test-runner@v0.1
         id: gameci
