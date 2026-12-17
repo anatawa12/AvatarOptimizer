@@ -50,7 +50,9 @@ jobs:
           - { name: 6000.3.0f1,               unity: 6000.3.0f1,                  ndmf: latest, }
           - { name: 6000.4.0f1,               unity: 6000.4.0f1,                  ndmf: latest, }
           - { name: 6000.5.11f1,              unity: 6000.5.11f1,                 ndmf: latest, }
-          #- { name: 6000.6.0b8,               unity: 6000.6.0b8,                  ndmf: latest, } # 6 is still in beta and no gameci image
+          - { name: 6000.6.12f1,              unity: 6000.6.12f1,                 ndmf: latest, }
+          - { name: 6000.7.0f1,               unity: 6000.7.0f1,                  ndmf: latest, }
+          #- { name: 7000.0.0b1,               unity: 7000.0.0b1,                  ndmf: latest, } # 7000.0 is still in beta and no gameci image
 
     env:
       VRCSDK_VERSION: ${{ matrix.vrcsdk }}
