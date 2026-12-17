@@ -75,6 +75,7 @@ jobs:
           # com.unity.xr.oculus, a package referenced by com.vrchat.base, has missing dependency to com.unity.modules.androidjni
           # NDMF had missing dependency to com.unity.modules.animation until https://github.com/bdunderscore/ndmf/pull/655 was merged in 1.8.0
           # We need com.unity.test-framework and com.unity.testtools.codecoverage for tests
+          # codecoverage 1.3.0 pulls test-framework 1.4.5 / ext.nunit 2.0.3, which breaks player script build on 2022.3.6f1
           cat <<EOF > Packages/manifest.json
           {
             "dependencies": {
@@ -84,7 +85,7 @@ jobs:
               "com.unity.modules.physics2d": "1.0.0",
               "com.unity.ugui": "1.0.0",
               "com.unity.test-framework": "$(case "$UNITY_VERSION" in 2022.* | 6000.[0-4].*) echo 1.1.33 ;; 6000.*) echo 1.8.0 ;; esac)",
-              "com.unity.testtools.codecoverage": "1.3.0"
+              "com.unity.testtools.codecoverage": "$(case "$UNITY_VERSION" in 2022.*) echo 1.2.7 ;; *) echo 1.3.0 ;; esac)"
             }
           }
           EOF
