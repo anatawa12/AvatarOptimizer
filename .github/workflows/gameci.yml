@@ -50,8 +50,8 @@ jobs:
           - { name: 6000.3.0f1,               unity: 6000.3.0f1,                  ndmf: latest, }
           - { name: 6000.4.0f1,               unity: 6000.4.0f1,                  ndmf: latest, }
           - { name: 6000.5.11f1,              unity: 6000.5.11f1,                 ndmf: latest, }
-          - { name: 6000.6.12f1,              unity: 6000.6.12f1,                 ndmf: latest, }
-          - { name: 6000.7.0f1,               unity: 6000.7.0f1,                  ndmf: latest, }
+          - { name: 6000.6.9f1,               unity: 6000.6.9f1,                  ndmf: latest, } # last 6000.6 version with gameci v3 image, which unity-test-runner uses
+          #- { name: 6000.7.0f1,               unity: 6000.7.0f1,                  ndmf: latest, } # no gameci v3 image
           #- { name: 7000.0.0b1,               unity: 7000.0.0b1,                  ndmf: latest, } # 7000.0 is still in beta and no gameci image
 
     env:
