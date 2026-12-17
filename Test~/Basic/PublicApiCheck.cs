@@ -175,7 +175,7 @@ namespace Anatawa12.AvatarOptimizer.Test
 
         static IEnumerable<Type> AllTypes()
         {
-            var aaoAssemblies = AppDomain.CurrentDomain.GetAssemblies().Where(IsAAOPublicAssembly);
+            var aaoAssemblies = AssemblyCollector.GetAssemblies().Where(IsAAOPublicAssembly);
             return aaoAssemblies.SelectMany(x => x.GetTypes());
         }
 
