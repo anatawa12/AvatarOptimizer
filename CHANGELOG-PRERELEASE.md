@@ -16,10 +16,13 @@ The format is based on [Keep a Changelog].
 ### Removed
 
 ### Fixed
-- Assertion failure with Merge Bone on recent Unity 6 `#1839`
-  - This also fixes BlendShapes of some vertices being transformed incorrectly by Merge Bone
 
 ### Security
+
+## [1.9.26] - 2026-12-17
+### Fixed
+- Assertion failure with Merge Bone on recent Unity 6 [`#1839`](https://github.com/anatawa12/AvatarOptimizer/pull/1839)
+  - This also fixes BlendShapes of some vertices being transformed incorrectly by Merge Bone
 
 ## [1.9.26-beta.1] - 2026-12-13
 ### Fixed
@@ -2452,7 +2455,8 @@ This release is mistake.
 - Merge Bone
 - Clear Endpoint Position
 
-[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.26-beta.1...HEAD
+[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.26...HEAD
+[1.9.26]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.26-beta.1...v1.9.26
 [1.9.26-beta.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25...v1.9.26-beta.1
 [1.9.25]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25-beta.1...v1.9.25
 [1.9.25-beta.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24...v1.9.25-beta.1

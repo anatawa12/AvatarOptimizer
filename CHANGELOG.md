@@ -16,11 +16,14 @@ The format is based on [Keep a Changelog].
 ### Removed
 
 ### Fixed
-- StackOverflow with models with thousands of islands `#1837`
-- Assertion failure with Merge Bone on recent Unity 6 `#1839`
-  - This also fixes BlendShapes of some vertices being transformed incorrectly by Merge Bone
 
 ### Security
+
+## [1.9.26] - 2026-12-17
+### Fixed
+- StackOverflow with models with thousands of islands [`#1837`](https://github.com/anatawa12/AvatarOptimizer/pull/1837)
+- Assertion failure with Merge Bone on recent Unity 6 [`#1839`](https://github.com/anatawa12/AvatarOptimizer/pull/1839)
+  - This also fixes BlendShapes of some vertices being transformed incorrectly by Merge Bone
 
 ## [1.9.25] - 2026-11-30
 ### Fixed
@@ -1588,7 +1591,8 @@ The format is based on [Keep a Changelog].
 - Merge Bone
 - Clear Endpoint Position
 
-[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25...HEAD
+[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.26...HEAD
+[1.9.26]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25...v1.9.26
 [1.9.25]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24...v1.9.25
 [1.9.24]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.23...v1.9.24
 [1.9.23]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.22...v1.9.23
