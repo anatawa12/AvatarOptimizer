@@ -74,7 +74,7 @@ namespace Anatawa12.AvatarOptimizer.APIInternal
                 if (existing is IExternalMarker)
                 {
                     // if existing is fallback, use new one
-                    var instance = (ComponentInformation)System.Activator.CreateInstance(type);
+                    var instance = (ComponentInformation)System.Activator.CreateInstance(type)!;
                     InformationByType[targetType] = instance;
                 }
                 else if (typeof(IExternalMarker).IsAssignableFrom(targetType))
@@ -89,14 +89,18 @@ namespace Anatawa12.AvatarOptimizer.APIInternal
             }
             else
             {
-                var instance = (ComponentInformation)System.Activator.CreateInstance(type);
+                var instance = (ComponentInformation)System.Activator.CreateInstance(type)!;
                 InformationByType.Add(targetType, instance);
             }
         }
 
         internal static bool TryGetInformation(Type type, out ComponentInformation information)
         {
-            if (InformationByType.TryGetValue(type, out information)) return true;
+            if (InformationByType.TryGetValue(type, out var registered))
+            {
+                information = registered;
+                return true;
+            }
 
             // we could not find registered type so check if the type is meaningless
             if (IsMeaninglessType(type))
@@ -119,6 +123,7 @@ namespace Anatawa12.AvatarOptimizer.APIInternal
                 return true;
             }
 
+            information = null!;
             return false;
         }
 

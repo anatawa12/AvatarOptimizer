@@ -37,7 +37,7 @@ namespace Anatawa12.AvatarOptimizer
             public bool TryGetValue(TKey key, out TValueCasted value)
             {
                 var result = _base.TryGetValue(key, out var original);
-                value = original;
+                value = original!;
                 return result;
             }
         }

@@ -90,7 +90,7 @@ namespace Anatawa12.AvatarOptimizer.CheckForUpdate
         public bool Equals(Version other) =>
             Major == other.Major && Minor == other.Minor && Patch == other.Patch && Pre == other.Pre;
 
-        public override bool Equals(object obj) => obj is Version other && Equals(other);
+        public override bool Equals(object? obj) => obj is Version other && Equals(other);
 
         public override int GetHashCode()
         {

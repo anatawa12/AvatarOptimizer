@@ -238,8 +238,10 @@ namespace Anatawa12.AvatarOptimizer
                 case CanvasRenderer _:
                 case Joint _:
                 case MeshFilter _:
+#pragma warning disable CS0618 // Type or member is obsolete // Unity 6000.7 deprecates OcclusionArea and OcclusionPortal
                 case OcclusionArea _:
                 case OcclusionPortal _:
+#pragma warning restore CS0618 // Type or member is obsolete
                 case ParticleSystem _:
                 case Rigidbody _:
                 case Rigidbody2D _:

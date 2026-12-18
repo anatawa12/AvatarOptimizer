@@ -22,7 +22,7 @@ namespace Anatawa12.AvatarOptimizer
 
         public override int GetHashCode() => backedSet.GetSetHashCode();
 
-        public bool Equals(EqualsHashSet<T> other) =>
+        public bool Equals(EqualsHashSet<T>? other) =>
             !ReferenceEquals(null, other) && (ReferenceEquals(this, other) || backedSet.SetEquals(other.backedSet) && backedSet.Comparer.Equals(other.backedSet.Comparer));
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

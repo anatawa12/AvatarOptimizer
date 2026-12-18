@@ -526,7 +526,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.AnimatorOptimizer
             if (rootGameObject == null) return null;
 
             var method = typeof(AnimationWindow).Assembly.GetType("UnityEditorInternal.CurveBindingUtility")
-                .GetMethod("GetCurrentValue",
+                ?.GetMethod("GetCurrentValue",
                     System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public |
                     System.Reflection.BindingFlags.NonPublic
                     , null, new[] { typeof(GameObject), typeof(EditorCurveBinding) }, null);

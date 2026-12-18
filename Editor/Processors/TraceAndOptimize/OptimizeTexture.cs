@@ -506,7 +506,7 @@ internal struct OptimizeTextureImpl {
                         var originalVertex = submesh.Vertices[i];
                         var newUVList = result.NewUVs[originalVertex];
                         
-                        Vertex vertex;
+                        Vertex? vertex;
                         if (newVertexMap.TryGetValue(originalVertex, out vertex))
                         {
                             // use cloned vertex

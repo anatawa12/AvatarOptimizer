@@ -342,6 +342,7 @@ namespace Anatawa12.AvatarOptimizer.PrefabSafeUniqueCollection
 
     [Serializable]
     public class PrefabLayer<TAdditionValue, TRemoveKey>
+        where TRemoveKey : notnull
     {
         // if some value is in both removes and additions, the values should be added
         [SerializeField] internal TRemoveKey?[] removes = Array.Empty<TRemoveKey?>();
@@ -358,6 +359,7 @@ namespace Anatawa12.AvatarOptimizer.PrefabSafeUniqueCollection
     }
 
     internal readonly struct ListMap<TAdditionValue, TRemoveKey, TManipulator> : IEnumerable<TAdditionValue>
+        where TRemoveKey : notnull
         where TManipulator : struct, IManipulator<TAdditionValue, TRemoveKey>
     {
         private readonly TManipulator _manipulator;

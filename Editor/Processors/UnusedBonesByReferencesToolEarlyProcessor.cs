@@ -195,7 +195,7 @@ namespace Anatawa12.AvatarOptimizer.Processors
                     // 親がactiveなEndボーンはactive
                     foreach (var boneReference in BoneReferences)
                     {
-                        if (boneReference.IsEnd && !UnusedBones.Contains(boneReference.Parents.LastOrDefault()))
+                        if (boneReference.IsEnd && !UnusedBones.Contains(boneReference.Parents.LastOrDefault()!))
                         {
                             ForceEnabledBones.Add(boneReference.Bone);
                         }

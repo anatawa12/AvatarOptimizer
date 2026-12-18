@@ -570,7 +570,9 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
             newSkinnedMeshRenderer.receiveShadows = key.ReceiveShadows;
             newSkinnedMeshRenderer.lightProbeUsage = key.LightProbeUsage;
             newSkinnedMeshRenderer.reflectionProbeUsage = key.ReflectionProbeUsage;
+#pragma warning disable CS0618 // Type or member is obsolete // Unity 6000.7 deprecates Renderer.allowOcclusionWhenDynamic
             newSkinnedMeshRenderer.allowOcclusionWhenDynamic = key.AllowOcclusionWhenDynamic;
+#pragma warning restore CS0618 // Type or member is obsolete
             newSkinnedMeshRenderer.lightProbeProxyVolumeOverride = key.LightProbeProxyVolumeOverride;
             newSkinnedMeshRenderer.probeAnchor = key.ProbeAnchor;
             newSkinnedMeshRenderer.quality = key.Quality;
@@ -628,7 +630,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                     for (var subMeshI = 1; subMeshI < meshInfo.SubMeshes.Count; subMeshI++)
                     {
                         var info = (meshInfo.SubMeshes[subMeshI].Topology, meshInfo.SubMeshes[subMeshI].SharedMaterial);
-                        var last = reducedMeshInfo.Last.Value;
+                        var last = reducedMeshInfo.Last!.Value;
                         if (last.info.Equals(info))
                         {
                             last.actualIndices.end = subMeshI;
@@ -656,7 +658,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 var meshIndex = GetNextAddingMeshIndex();
 
                 var meshInfo = reducedMeshInfos[meshIndex];
-                var currentNode = meshInfo.First;
+                var currentNode = meshInfo.First!;
 
                 var destMaterialIndex = materials.Count;
                 materials.Add(currentNode.Value.info);
@@ -696,7 +698,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 var mostUsedMaterial = reducedMeshInfos
                     .Select((value, meshIndex) => (value, meshIndex))
                     .Where(x => x.value.First != null)
-                    .GroupBy(x => x.value.First.Value.info)
+                    .GroupBy(x => x.value.First!.Value.info)
                     .OrderByDescending(x => x.Count())
                     .First()
                     .First()
@@ -899,7 +901,9 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 ReceiveShadows = renderer.receiveShadows;
                 LightProbeUsage = renderer.lightProbeUsage;
                 ReflectionProbeUsage = renderer.reflectionProbeUsage;
+#pragma warning disable CS0618 // Type or member is obsolete // Unity 6000.7 deprecates Renderer.allowOcclusionWhenDynamic
                 AllowOcclusionWhenDynamic = renderer.allowOcclusionWhenDynamic;
+#pragma warning restore CS0618 // Type or member is obsolete
                 LightProbeProxyVolumeOverride = renderer.lightProbeProxyVolumeOverride;
                 ProbeAnchor = renderer.probeAnchor;
 

@@ -566,7 +566,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.SkinnedMeshes
                 foreach (var (property, renderer) in animatingProperties)
                 foreach (var animationLocation in AnimationLocation.CollectAnimationLocation(property))
                 {
-                    if (!rendererBySource.TryGetValue(animationLocation, out HashSet<MeshInfo2> renderers))
+                    if (!rendererBySource.TryGetValue(animationLocation, out HashSet<MeshInfo2>? renderers))
                         rendererBySource.Add(animationLocation, renderers = new HashSet<MeshInfo2>());
                     renderers.Add(renderer);
                 }

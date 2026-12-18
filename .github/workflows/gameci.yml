@@ -3,7 +3,7 @@ name: GameCI
 
 on:
   push:
-    branches: [ master, master-*, workflow-tests/*, ci-unity-6000.5 ]
+    branches: [ master, master-*, workflow-tests/* ]
   pull_request_target: {}
   workflow_dispatch:
     inputs:
@@ -50,9 +50,9 @@ jobs:
           - { name: 6000.3.0f1,               unity: 6000.3.0f1,                  ndmf: latest, }
           - { name: 6000.4.0f1,               unity: 6000.4.0f1,                  ndmf: latest, }
           - { name: 6000.5.11f1,              unity: 6000.5.11f1,                 ndmf: latest, }
-          - { name: 6000.6.9f1,               unity: 6000.6.9f1,                  ndmf: latest, } # last 6000.6 version with gameci v3 image, which unity-test-runner uses
-          #- { name: 6000.7.0f1,               unity: 6000.7.0f1,                  ndmf: latest, } # no gameci v3 image
-          #- { name: 7000.0.0b1,               unity: 7000.0.0b1,                  ndmf: latest, } # 7000.0 is still in beta and no gameci image
+          - { name: 6000.6.12f1,              unity: 6000.6.12f1,                 ndmf: latest, }
+          - { name: 6000.7.1f1,               unity: 6000.7.1f1,                  ndmf: latest, }
+          - { name: 7000.0.0b2,               unity: 7000.0.0b2,                  ndmf: latest, }
 
     env:
       VRCSDK_VERSION: ${{ matrix.vrcsdk }}
@@ -86,7 +86,7 @@ jobs:
               "com.unity.modules.video": "1.0.0",
               "com.unity.modules.physics2d": "1.0.0",
               "com.unity.ugui": "1.0.0",
-              "com.unity.test-framework": "$(case "$UNITY_VERSION" in 2022.* | 6000.[0-4].*) echo 1.1.33 ;; 6000.*) echo 1.8.0 ;; esac)",
+              "com.unity.test-framework": "$(case "$UNITY_VERSION" in 2022.* | 6000.[0-4].*) echo 1.1.33 ;; *) echo 1.8.0 ;; esac)",
               "com.unity.testtools.codecoverage": "$(case "$UNITY_VERSION" in 2022.*) echo 1.2.7 ;; *) echo 1.3.0 ;; esac)"
             }
           }
@@ -115,8 +115,6 @@ jobs:
             apiCompatibilityLevel: 3
             activeInputHandler: 0
           EOF
-          # link tests
-          ln -s "../Packages/com.anatawa12.avatar-optimizer/Test~" Assets/Test
 
       # prepare packages
       - uses: actions/checkout@v4
@@ -125,6 +123,9 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
           allow-unsafe-pr-checkout: true
+      # Copied, not symlinked: with a symlink, Unity 7000 (MSBuild compilation) writes the output relative to the real path and fails
+      - name: Copy tests
+        run: cp -RL "Packages/com.anatawa12.avatar-optimizer/Test~" Assets/Test
       - name: Install VRChat SDK Avatars ${{ matrix.vrcsdk }}
         if: ${{ matrix.vrcsdk }}
         run: vrc-get install -y com.vrchat.avatars ${VRCSDK_VERSION/latest/}
@@ -163,7 +164,7 @@ jobs:
         with:
           actor: anatawa12
 
-      - uses: anatawa12/unity-test-runner@v0.1
+      - uses: anatawa12/unity-test-runner@v0.2
         id: gameci
         with:
           testMode: EditMode

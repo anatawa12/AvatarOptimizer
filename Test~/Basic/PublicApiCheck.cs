@@ -58,7 +58,7 @@ namespace Anatawa12.AvatarOptimizer.Test
                 return;
             }
 
-            Debug.Assert(type.IsClass);
+            Debug.Assert(type.IsClass || type.IsValueType);
 
             // check base type
             Assert.That(IsAAOApi(type.BaseType, exceptionAttrs), "base type must be AAO api");

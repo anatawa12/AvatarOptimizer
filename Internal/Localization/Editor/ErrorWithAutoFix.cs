@@ -62,7 +62,7 @@ namespace Anatawa12.AvatarOptimizer
                 }
                 else
                 {
-                    substitutions.Add(arg.ToString());
+                    substitutions.Add(arg.ToString()!);
                 }
             }
         }
