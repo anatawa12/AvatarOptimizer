@@ -829,6 +829,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
         // - renderingLayerMask - no meaning for Built-in Render Pipeline
         // - rendererPriority - no meaning for Built-in Render Pipeline
         // - rayTracingMode - no meaning for Built-in Render Pipeline
+        // - rayTracingAccelerationStructureBuildFlags(Override) (6000.0+) - no meaning for Built-in Render Pipeline
         // - sortingLayerName - no meaning for Skinned Mesh Renderer
         // - sortingOrder - no meaning for Skinned Mesh Renderer
         // - allowOcclusionWhenDynamic - must be same
