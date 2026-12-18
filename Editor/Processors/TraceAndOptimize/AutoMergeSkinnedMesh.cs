@@ -630,7 +630,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                     for (var subMeshI = 1; subMeshI < meshInfo.SubMeshes.Count; subMeshI++)
                     {
                         var info = (meshInfo.SubMeshes[subMeshI].Topology, meshInfo.SubMeshes[subMeshI].SharedMaterial);
-                        var last = reducedMeshInfo.Last.Value;
+                        var last = reducedMeshInfo.Last!.Value;
                         if (last.info.Equals(info))
                         {
                             last.actualIndices.end = subMeshI;
@@ -658,7 +658,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 var meshIndex = GetNextAddingMeshIndex();
 
                 var meshInfo = reducedMeshInfos[meshIndex];
-                var currentNode = meshInfo.First;
+                var currentNode = meshInfo.First!;
 
                 var destMaterialIndex = materials.Count;
                 materials.Add(currentNode.Value.info);
@@ -698,7 +698,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 var mostUsedMaterial = reducedMeshInfos
                     .Select((value, meshIndex) => (value, meshIndex))
                     .Where(x => x.value.First != null)
-                    .GroupBy(x => x.value.First.Value.info)
+                    .GroupBy(x => x.value.First!.Value.info)
                     .OrderByDescending(x => x.Count())
                     .First()
                     .First()

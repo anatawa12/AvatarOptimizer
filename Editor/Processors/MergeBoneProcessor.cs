@@ -282,7 +282,7 @@ namespace Anatawa12.AvatarOptimizer.Processors
                     primaryBone = group[0];
                 foreach (var bone in group)
                     if (bone != primaryBone)
-                        boneMapping[bone] = primaryBone;
+                        boneMapping[bone] = primaryBone!;
             }
 
             foreach (var vertex in meshInfo2.Vertices)

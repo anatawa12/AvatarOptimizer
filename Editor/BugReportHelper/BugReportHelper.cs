@@ -298,11 +298,11 @@ internal class BugReportHelper : EditorWindow
         try
         {
             // required types
-            var iPluginInternal = Type.GetType("nadena.dev.ndmf.PluginResolver, nadena.dev.ndmf", throwOnError: true);
+            var iPluginInternal = Type.GetType("nadena.dev.ndmf.PluginResolver, nadena.dev.ndmf", throwOnError: true)!;
             var findAllPluginsMethod = iPluginInternal.GetMethod("FindAllPlugins", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static,
                 null, Type.EmptyTypes, null);
             if (findAllPluginsMethod == null) throw new Exception("FindAllPlugins method not found in PluginResolver");
-            var plugins = (IEnumerable<object>)findAllPluginsMethod.Invoke(null, null);
+            var plugins = (IEnumerable<object>)findAllPluginsMethod.Invoke(null, null)!;
             var pluginInstances = plugins.Cast<PluginBase>().ToList();
 
             var builder = new StringBuilder();
@@ -325,7 +325,7 @@ internal class BugReportHelper : EditorWindow
         // We collect NDMF build sequence information, something like shown on SolverWindow, with reflections.
         try
         {
-            var pluginResolver = Type.GetType("nadena.dev.ndmf.PluginResolver, nadena.dev.ndmf", throwOnError: true);
+            var pluginResolver = Type.GetType("nadena.dev.ndmf.PluginResolver, nadena.dev.ndmf", throwOnError: true)!;
             var constructor = pluginResolver.GetConstructors().Select(ctor =>
             {
                 var parameters = ctor.GetParameters();
@@ -348,12 +348,12 @@ internal class BugReportHelper : EditorWindow
             }).FirstOrDefault(x => x != null)?? throw new Exception("PluginResolver constructor with optional bool parameter named includeDisabled not found");
             // passes should be type interactable as IEnumerable<(BuildPhase, IEnumerable<ConcretePass>)>
             var passesProperty = GetPropertyOrField<IEnumerable>(pluginResolver, "Passes");
-            var concratePassType = Type.GetType("nadena.dev.ndmf.ConcretePass, nadena.dev.ndmf", throwOnError: true);
+            var concratePassType = Type.GetType("nadena.dev.ndmf.ConcretePass, nadena.dev.ndmf", throwOnError: true)!;
             var pluginOfConcratePass = GetPropertyOrField<PluginBase>(concratePassType, "Plugin");
             var deactivatePluginsOfConcratePass = GetPropertyOrField<IEnumerable<Type>>(concratePassType, "DeactivatePlugins");
             var activatePluginsOfConcratePass = GetPropertyOrField<IEnumerable<Type>>(concratePassType, "ActivatePlugins");
             var instantiatedPassOfConcratePass = GetPropertyOrField<object>(concratePassType, "InstantiatedPass");
-            var iPassType = Type.GetType("nadena.dev.ndmf.IPass, nadena.dev.ndmf", true);
+            var iPassType = Type.GetType("nadena.dev.ndmf.IPass, nadena.dev.ndmf", true)!;
             var qualifiedNameOfIPass = GetPropertyOrField<string>(iPassType, "QualifiedName");
             var displayNameOfIPass = GetPropertyOrField<string>(iPassType, "DisplayName");
 
@@ -366,8 +366,8 @@ internal class BugReportHelper : EditorWindow
             var builder = new StringBuilder();
             foreach (ITuple passObj in passes)
             {
-                var buildPhase = (BuildPhase)passObj[0];
-                var phasePasses = (IEnumerable)passObj[1];
+                var buildPhase = (BuildPhase)passObj[0]!;
+                var phasePasses = (IEnumerable)passObj[1]!;
                 if (!enumerableOfConcretePass.IsInstanceOfType(phasePasses))
                     throw new Exception($"Passes[*].Item2 is not of type IEnumerable<ConcretePass>");
 
@@ -409,10 +409,10 @@ internal class BugReportHelper : EditorWindow
         {
             var field = type.GetField(name, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             if (field != null)
-                return obj => (T)field.GetValue(obj);
+                return obj => (T)field.GetValue(obj)!;
             var prop = type.GetProperty(name, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             if (prop != null)
-                return obj => (T)prop.GetValue(obj);
+                return obj => (T)prop.GetValue(obj)!;
             throw new Exception($"Field or property '{name}' not found in type '{type.FullName}'");
         }
     }

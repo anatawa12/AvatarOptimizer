@@ -42,7 +42,11 @@ namespace Anatawa12.AvatarOptimizer.Processors
         /// </summary>
         public bool TryGetCaptured(Animator animator, out Transform captured)
         {
-            if (_avatarRoots != null && _avatarRoots.TryGetValue(animator, out captured)) return true;
+            if (_avatarRoots != null && _avatarRoots.TryGetValue(animator, out var root))
+            {
+                captured = root;
+                return true;
+            }
             captured = null!;
             return false;
         }

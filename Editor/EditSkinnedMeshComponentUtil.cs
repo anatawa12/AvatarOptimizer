@@ -97,7 +97,7 @@ namespace Anatawa12.AvatarOptimizer
 
             while (processors.Count != 0)
             {
-                var iterator = processors.First;
+                var iterator = processors.First!;
                 while (!iterator.Value.GetSorted().SelectMany(x => x.Dependencies).All(proceed.Contains))
                     iterator = iterator.Next ?? throw new InvalidOperationException("Circular Dependencies Detected");
 
