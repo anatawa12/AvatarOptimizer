@@ -164,7 +164,7 @@ jobs:
         with:
           actor: anatawa12
 
-      - uses: anatawa12/unity-test-runner@v0.2.0-beta.1
+      - uses: anatawa12/unity-test-runner@v0.2
         id: gameci
         with:
           testMode: EditMode
