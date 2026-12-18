@@ -1,0 +1,8 @@
+# Avatar Optimizer runs only in the editor, at build time and in edit-mode previews.
+# Its static state (caches, registries and editor event handlers) is meant to live until
+# the code is reloaded, and never to be reset on entering Play mode.
+# That is the same as [NoAutoStaticsCleanup] on every type, so we disable the statics cleanup
+# analyzer (UAL0010 / UAL0013) and code generation for this assembly instead of annotating each type.
+is_global = true
+build_property.UnityEnableAutoStaticsCleanupAnalysis = false
+build_property.UnityEnableAutoStaticsCleanupCodeGen = false
