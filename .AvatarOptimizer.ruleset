@@ -95,7 +95,8 @@
         <Rule Id="CA1860" Action="Warning" /> <!-- CA1860: Avoid using 'Enumerable.Any()' extension method -->
         <Rule Id="CA1861" Action="Hidden" /> <!-- CA1861: Avoid constant arrays as arguments -->
         <Rule Id="CA1862" Action="Warning" /> <!-- CA1862: Use the 'StringComparison' method overloads to perform case-insensitive string comparisons -->
-        <Rule Id="CA1863" Action="Warning" /> <!-- CA1863: Use 'CompositeFormat' -->
+        <!-- Disabled since it suggests .NET 5+ APIs, which Mono in Unity 6000.x and older does not have -->
+        <Rule Id="CA1863" Action="Hidden" /> <!-- CA1863: Use 'CompositeFormat' -->
         <Rule Id="CA1864" Action="Warning" /> <!-- CA1864: Prefer the 'IDictionary.TryAdd(TKey, TValue)' method -->
         <Rule Id="CA1865" Action="Warning" /> <!-- CA1865: Use char overload -->
         <Rule Id="CA1866" Action="Warning" /> <!-- CA1866: Use char overload -->
