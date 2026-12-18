@@ -570,7 +570,9 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
             newSkinnedMeshRenderer.receiveShadows = key.ReceiveShadows;
             newSkinnedMeshRenderer.lightProbeUsage = key.LightProbeUsage;
             newSkinnedMeshRenderer.reflectionProbeUsage = key.ReflectionProbeUsage;
+#pragma warning disable CS0618 // Type or member is obsolete // Unity 6000.7 deprecates Renderer.allowOcclusionWhenDynamic
             newSkinnedMeshRenderer.allowOcclusionWhenDynamic = key.AllowOcclusionWhenDynamic;
+#pragma warning restore CS0618 // Type or member is obsolete
             newSkinnedMeshRenderer.lightProbeProxyVolumeOverride = key.LightProbeProxyVolumeOverride;
             newSkinnedMeshRenderer.probeAnchor = key.ProbeAnchor;
             newSkinnedMeshRenderer.quality = key.Quality;
@@ -899,7 +901,9 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 ReceiveShadows = renderer.receiveShadows;
                 LightProbeUsage = renderer.lightProbeUsage;
                 ReflectionProbeUsage = renderer.reflectionProbeUsage;
+#pragma warning disable CS0618 // Type or member is obsolete // Unity 6000.7 deprecates Renderer.allowOcclusionWhenDynamic
                 AllowOcclusionWhenDynamic = renderer.allowOcclusionWhenDynamic;
+#pragma warning restore CS0618 // Type or member is obsolete
                 LightProbeProxyVolumeOverride = renderer.lightProbeProxyVolumeOverride;
                 ProbeAnchor = renderer.probeAnchor;
 
