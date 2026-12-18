@@ -115,8 +115,6 @@ jobs:
             apiCompatibilityLevel: 3
             activeInputHandler: 0
           EOF
-          # link tests
-          ln -s "../Packages/com.anatawa12.avatar-optimizer/Test~" Assets/Test
 
       # prepare packages
       - uses: actions/checkout@v4
@@ -125,6 +123,9 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
           allow-unsafe-pr-checkout: true
+      # Copied, not symlinked: with a symlink, Unity 7000 (MSBuild compilation) writes the output relative to the real path and fails
+      - name: Copy tests
+        run: cp -RL "Packages/com.anatawa12.avatar-optimizer/Test~" Assets/Test
       - name: Install VRChat SDK Avatars ${{ matrix.vrcsdk }}
         if: ${{ matrix.vrcsdk }}
         run: vrc-get install -y com.vrchat.avatars ${VRCSDK_VERSION/latest/}
