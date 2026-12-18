@@ -34,7 +34,8 @@
         <Rule Id="CA1421" Action="Warning" /> <!-- CA1421: This method uses runtime marshalling even when the 'DisableRuntimeMarshallingAttribute' is applied -->
         <Rule Id="CA1422" Action="Warning" /> <!-- CA1422: Validate platform compatibility -->
         <Rule Id="CA1507" Action="Warning" /> <!-- CA1507: Use nameof to express symbol names -->
-        <Rule Id="CA1510" Action="Warning" /> <!-- CA1510: Use ArgumentNullException throw helper -->
+        <!-- Disabled since it suggests .NET 5+ APIs, which Mono in Unity 6000.x and older does not have -->
+        <Rule Id="CA1510" Action="Hidden" /> <!-- CA1510: Use ArgumentNullException throw helper -->
         <Rule Id="CA1511" Action="Warning" /> <!-- CA1511: Use ArgumentException throw helper -->
         <Rule Id="CA1512" Action="Warning" /> <!-- CA1512: Use ArgumentOutOfRangeException throw helper -->
         <Rule Id="CA1513" Action="Warning" /> <!-- CA1513: Use ObjectDisposedException throw helper -->
@@ -77,7 +78,8 @@
         <Rule Id="CA1842" Action="Warning" /> <!-- CA1842: Do not use 'WhenAll' with a single task -->
         <Rule Id="CA1843" Action="Warning" /> <!-- CA1843: Do not use 'WaitAll' with a single task -->
         <Rule Id="CA1844" Action="Warning" /> <!-- CA1844: Provide memory-based overrides of async methods when subclassing 'Stream' -->
-        <Rule Id="CA1845" Action="Warning" /> <!-- CA1845: Use span-based 'string.Concat' -->
+        <!-- Disabled since it suggests .NET 5+ APIs, which Mono in Unity 6000.x and older does not have -->
+        <Rule Id="CA1845" Action="Hidden" /> <!-- CA1845: Use span-based 'string.Concat' -->
         <Rule Id="CA1846" Action="Warning" /> <!-- CA1846: Prefer 'AsSpan' over 'Substring' -->
         <Rule Id="CA1847" Action="Warning" /> <!-- CA1847: Use char literal for a single character lookup -->
         <Rule Id="CA1848" Action="Warning" /> <!-- CA1848: Use the LoggerMessage delegates -->
@@ -155,7 +157,8 @@
         <Rule Id="CA2260" Action="Warning" /> <!-- CA2260: Use correct type parameter -->
         <Rule Id="CA2261" Action="Warning" /> <!-- CA2261: Do not use ConfigureAwaitOptions.SuppressThrowing with Task\<TResult> -->
         <Rule Id="CA2262" Action="Warning" /> <!-- CA2262: Set 'MaxResponseHeadersLength' properly -->
-        <Rule Id="CA2263" Action="Warning" /> <!-- CA2263: Prefer generic overload when type is known -->
+        <!-- Disabled since it suggests .NET 5+ APIs, which Mono in Unity 6000.x and older does not have -->
+        <Rule Id="CA2263" Action="Hidden" /> <!-- CA2263: Prefer generic overload when type is known -->
         <Rule Id="CA2264" Action="Warning" /> <!-- CA2264: Do not pass a non-nullable value to 'ArgumentNullException.ThrowIfNull' -->
         <Rule Id="CA2265" Action="Warning" /> <!-- CA2265: Do not compare Span\<T> to 'null' or 'default' -->
         <Rule Id="CA3061" Action="Warning" /> <!-- CA3061: Do Not Add Schema By URL -->
