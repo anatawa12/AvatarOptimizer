@@ -71,7 +71,7 @@ namespace Anatawa12.AvatarOptimizer
                 return;
             if (typeof(PropertyDrawer).IsAssignableFrom(forPropertyAndType))
             {
-                _upstreamDrawer = (PropertyDrawer)Activator.CreateInstance(forPropertyAndType);
+                _upstreamDrawer = (PropertyDrawer)Activator.CreateInstance(forPropertyAndType)!;
                 Reflections.SetFieldAndAttribute(_upstreamDrawer, fieldInfo, attr);
             }
         }
@@ -160,7 +160,7 @@ namespace Anatawa12.AvatarOptimizer
 
             static Reflections()
             {
-                var type = typeof(Editor).Assembly.GetType("UnityEditor.ScriptAttributeUtility");
+                var type = typeof(Editor).Assembly.GetType("UnityEditor.ScriptAttributeUtility") ?? throw new InvalidOperationException();
                 var methodInfo = type.GetMethod("GetDrawerTypeForPropertyAndType",
                     BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static,
                     null,
@@ -192,7 +192,7 @@ namespace Anatawa12.AvatarOptimizer
             }
 
             internal static bool DefaultPropertyField(Rect position, SerializedProperty property, GUIContent label) =>
-                (bool)DefaultPropertyFieldInfo.Invoke(null, new object[] { position, property, label });
+                (bool)DefaultPropertyFieldInfo.Invoke(null, new object[] { position, property, label })!;
         }
     }
 }

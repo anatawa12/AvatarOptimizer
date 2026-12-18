@@ -223,8 +223,8 @@ public partial class Utils
             {
                 if (_getCurrent == null)
                 {
-                    var guiView = typeof(EditorGUI).Assembly.GetType("UnityEditor.GUIView");
-                    var getCurrentMethod = guiView.GetProperty("current").GetGetMethod();
+                    var guiView = typeof(EditorGUI).Assembly.GetType("UnityEditor.GUIView") ?? throw new InvalidOperationException();
+                    var getCurrentMethod = guiView.GetProperty("current")?.GetGetMethod() ?? throw new InvalidOperationException();
                     _getCurrent = (Func<Object>)Delegate.CreateDelegate(typeof(Func<Object>), getCurrentMethod);
                 }
 
@@ -238,12 +238,12 @@ public partial class Utils
         {
             if (_sendEventMethod == null)
             {
-                var guiView = typeof(EditorGUI).Assembly.GetType("UnityEditor.GUIView");
+                var guiView = typeof(EditorGUI).Assembly.GetType("UnityEditor.GUIView") ?? throw new InvalidOperationException();
                 _sendEventMethod = guiView.GetMethod("SendEvent", 
                     BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
                     null,
                     new[] { typeof(Event) },
-                    null);
+                    null) ?? throw new InvalidOperationException();
             }
 
             _sendEventMethod.Invoke(view, new object[] { @event });

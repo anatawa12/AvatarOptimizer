@@ -36,7 +36,7 @@ namespace Anatawa12.AvatarOptimizer
             EditorGUI.DrawRect(rect, new Color(0.5f, 0.5f, 0.5f, 1));
         }
 
-        public static void FlattenMapping<T>(this Dictionary<T, T> self)
+        public static void FlattenMapping<T>(this Dictionary<T, T> self) where T : notnull
         {
             foreach (var key in self.Keys.ToArray())
             {
@@ -132,13 +132,13 @@ namespace Anatawa12.AvatarOptimizer
             }
         }
 
-        private sealed class EmptyDictionaryHolder<TKey, TValue>
+        private sealed class EmptyDictionaryHolder<TKey, TValue> where TKey : notnull
         {
             public static readonly IReadOnlyDictionary<TKey, TValue> Empty =
                 new ReadOnlyDictionary<TKey, TValue>(new Dictionary<TKey, TValue>());
         }
 
-        public static IReadOnlyDictionary<TKey, TValue> EmptyDictionary<TKey, TValue>() =>
+        public static IReadOnlyDictionary<TKey, TValue> EmptyDictionary<TKey, TValue>() where TKey : notnull =>
             EmptyDictionaryHolder<TKey, TValue>.Empty;
 
         public static void Deconstruct<TKey, TValue>(this KeyValuePair<TKey, TValue> keyValuePair, out TKey key,
