@@ -166,7 +166,7 @@ internal class DupliacteAssets : Pass<DupliacteAssets>
 
         public static bool DisableApplyMaterialPropertyDrawers
         {
-            get => (bool)DisableApplyMaterialPropertyDrawersPropertyInfo.GetValue(null);
+            get => (bool)DisableApplyMaterialPropertyDrawersPropertyInfo.GetValue(null)!;
             set => DisableApplyMaterialPropertyDrawersPropertyInfo.SetValue(null, value);
         }
 
