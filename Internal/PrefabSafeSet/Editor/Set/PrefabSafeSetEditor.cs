@@ -166,7 +166,7 @@ namespace Anatawa12.AvatarOptimizer.PrefabSafeSet
             return isExpanded;
         }
 
-        private static readonly FieldInfo LastControlIdField =
+        private static readonly FieldInfo? LastControlIdField =
             typeof(EditorGUIUtility).GetField("s_LastControlID", BindingFlags.Static | BindingFlags.NonPublic);
 
         private static int GetLastControlId()
@@ -177,7 +177,7 @@ namespace Anatawa12.AvatarOptimizer.PrefabSafeSet
                 return 0;
             }
 
-            return (int)LastControlIdField.GetValue(null);
+            return (int)LastControlIdField.GetValue(null)!;
         }
     }
 

@@ -56,16 +56,17 @@ namespace Anatawa12.AvatarOptimizer.PrefabSafeSet
 
         public ObjectEditorImpl(SerializedProperty property, Type fieldType, int nestCount) : base(property, nestCount)
         {
-            while (fieldType != null)
+            Type? type = fieldType;
+            while (type != null)
             {
-                if (fieldType.IsGenericType && fieldType.GetGenericTypeDefinition() == typeof(PrefabSafeSet<>))
+                if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(PrefabSafeSet<>))
                     break;
-                fieldType = fieldType.BaseType;
+                type = type.BaseType;
             }
-            if (fieldType == null)
+            if (type == null)
                 _elementType = null;
             else
-                _elementType = fieldType.GenericTypeArguments[0];
+                _elementType = type.GenericTypeArguments[0];
         }
 
         private protected override Object GetValue(SerializedProperty prop) => prop.objectReferenceValue;
