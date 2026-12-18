@@ -1184,6 +1184,19 @@ msgstr "Animator component not found on Avatar Root"
 
 #endregion
 
+#region AnimatorAvatarRoot
+
+msgid "AnimatorAvatarRoot:changed"
+msgstr "The \"Nested Armature\" state of the Animator has been changed by optimization"
+
+msgid "AnimatorAvatarRoot:changed:description"
+msgstr 
+"Animations of this Animator may not work correctly.\n"
+"This may happen if you changed the hierarchy of the armature with components like Merge Bone.\n"
+"If you see this only with AAO Trace and Optimize, it's a bug of AAO! Please report us!"
+
+#endregion
+
 #region OptimizationWarnings
 
 msgid "OptimizationWarnings:multi-pass-rendering-with-same-material"

@@ -117,5 +117,26 @@ namespace Anatawa12.AvatarOptimizer.Test
         {
             Assert.That(Utils.UvToPixel(u, width), Is.EqualTo(result));
         }
+
+        [Test]
+        public void TemporaryActivateInHierarchy()
+        {
+            var root = new GameObject("Root");
+            var inactiveParent = Utils.NewGameObject("InactiveParent", root.transform);
+            var activeParent = Utils.NewGameObject("ActiveParent", inactiveParent.transform);
+            var target = Utils.NewGameObject("Target", activeParent.transform);
+            inactiveParent.SetActive(false);
+            target.SetActive(false);
+
+            using (Utils.TemporaryActivateInHierarchy(target))
+            {
+                Assert.That(target.activeInHierarchy, Is.True);
+            }
+
+            Assert.That(root.activeSelf, Is.True);
+            Assert.That(inactiveParent.activeSelf, Is.False);
+            Assert.That(activeParent.activeSelf, Is.True);
+            Assert.That(target.activeSelf, Is.False);
+        }
     }
 }

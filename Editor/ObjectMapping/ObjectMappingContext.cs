@@ -87,7 +87,7 @@ namespace Anatawa12.AvatarOptimizer
                                 case RuntimeAnimatorController runtimeController:
                                     Tracing.Trace(TracingArea.ApplyObjectMapping, $"Applying AnimatorController Mapping for {component}");
                                     mapper ??= new AnimatorControllerMapper(
-                                        mapping.CreateAnimationMapper(component.gameObject), context);
+                                        CreateAnimatorAnimationMapper(context, mapping, component), context);
 
                                     // all RuntimeAnimatorControllers in those components should be flattened to
                                     // AnimatorController
@@ -116,6 +116,14 @@ namespace Anatawa12.AvatarOptimizer
                     serialized.ApplyModifiedPropertiesWithoutUndo();
                 }
             }
+        }
+
+        private static AnimationObjectMapper CreateAnimatorAnimationMapper(BuildContext context, ObjectMapping mapping, Component component)
+        {
+            // Playable layers of VRCAvatarDescriptor are played by the Animator on the same GameObject
+            if (component is Animator animator || component.TryGetComponent(out animator))
+                return mapping.CreateAnimationMapper(context.GetAnimatorBindingRoot(animator).gameObject, animator);
+            return mapping.CreateAnimationMapper(component.gameObject);
         }
     }
 

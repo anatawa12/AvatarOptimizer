@@ -12,16 +12,36 @@ namespace Anatawa12.AvatarOptimizer
         readonly GameObject _rootGameObject;
         readonly BeforeGameObjectTree _beforeGameObjectTree;
         readonly ObjectMapping _objectMapping;
+        // The Animator plays the animations. Bindings for Animator at the root path target this Animator.
+        readonly Animator? _animator;
+        readonly MappedGameObjectInfo? _animatorGameObjectInfo;
 
         private readonly Dictionary<string, MappedGameObjectInfo?> _pathsCache = new();
 
         public AnimationObjectMapper(GameObject rootGameObject, BeforeGameObjectTree beforeGameObjectTree,
-            ObjectMapping objectMapping)
+            ObjectMapping objectMapping, Animator? animator = null, BeforeGameObjectTree? animatorBeforeTree = null)
         {
             _rootGameObject = rootGameObject;
             _beforeGameObjectTree = beforeGameObjectTree;
             _objectMapping = objectMapping;
+            _animator = animator;
+            // The path of the Animator is always the root path regardless of where the Animator is.
+            if (animator != null && animatorBeforeTree != null)
+                _animatorGameObjectInfo = new MappedGameObjectInfo(objectMapping, "", animatorBeforeTree);
         }
+
+        // Bindings for Animator at the root path, like humanoid muscles or parameters, target the Animator itself
+        // even if the root GameObject is not the GameObject of the Animator (Nested Armature).
+        private MappedGameObjectInfo? GetGameObjectInfo(string path, Type type) =>
+            path == "" && type == typeof(Animator) && _animatorGameObjectInfo != null
+                ? _animatorGameObjectInfo
+                : GetGameObjectInfo(path);
+
+        // The new path of the component relative to the root. null if it's out of the root.
+        private string? NewPathOf(ComponentOrGameObject component) =>
+            _animator != null && component.Value == _animator
+                ? ""
+                : Utils.RelativePath(_rootGameObject.transform, component.transform);
 
         // null means nothing to map
         private MappedGameObjectInfo? GetGameObjectInfo(string path)
@@ -74,7 +94,7 @@ namespace Anatawa12.AvatarOptimizer
 
         public string? MapPath(string srcPath, Type type)
         {
-            var gameObjectInfo = GetGameObjectInfo(srcPath);
+            var gameObjectInfo = GetGameObjectInfo(srcPath, type);
             if (gameObjectInfo == null)
                 return null; // this means the original GameObject does not exists
             var (instanceId, componentInfo) = gameObjectInfo.GetComponentByType(type);
@@ -86,7 +106,7 @@ namespace Anatawa12.AvatarOptimizer
                 // this means the component is merged or some prop has mapping
                 if (!component) return null; // this means removed.
 
-                var newPath = Utils.RelativePath(_rootGameObject.transform, component.transform);
+                var newPath = NewPathOf(component);
                 if (newPath == null) return null; // this means moved to out of the animator scope
 
                 return newPath;
@@ -116,7 +136,7 @@ namespace Anatawa12.AvatarOptimizer
         }
         (string path, Type type, string propertyName, int index)[]? MapBindingImpl(string path, Type type, string propertyName)
         {
-            var gameObjectInfo = GetGameObjectInfo(path);
+            var gameObjectInfo = GetGameObjectInfo(path, type);
             if (gameObjectInfo == null)
                 return Array.Empty<(string, Type, string, int)>(); // this means the original GameObject does not exists
             var (instanceId, componentInfo) = gameObjectInfo.GetComponentByType(type);
@@ -146,7 +166,7 @@ namespace Anatawa12.AvatarOptimizer
                         if (!component)
                             continue;
 
-                        var newPath = Utils.RelativePath(_rootGameObject.transform, component.transform);
+                        var newPath = NewPathOf(component);
 
                         // this means moved to out of the animator scope
                         // TODO: add warning
@@ -177,7 +197,7 @@ namespace Anatawa12.AvatarOptimizer
                     if (!component)
                         return Array.Empty<(string path, Type type, string propertyName, int index)>(); // this means removed.
 
-                    var newPath = Utils.RelativePath(_rootGameObject.transform, component.transform);
+                    var newPath = NewPathOf(component);
                     if (newPath == null)
                         return Array.Empty<(string path, Type type, string propertyName, int index)>(); // this means moved to out of the animator scope
                     if (path == newPath) return null;

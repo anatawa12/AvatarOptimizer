@@ -686,7 +686,10 @@ internal struct OptimizeTextureImpl {
                 }
             }
 
-            foreach (var (wrapMode, tile) in stackalloc []{ (wrapModeU, tileU), (wrapModeV, tileV) })
+            if (!CheckTile(wrapModeU, tileU)) return null;
+            if (!CheckTile(wrapModeV, tileV)) return null;
+
+            bool CheckTile(TextureWrapMode? wrapMode, int tile)
             {
                 switch (wrapMode)
                 {
@@ -694,27 +697,27 @@ internal struct OptimizeTextureImpl {
                         if (tile != 0)
                         {
                             Tracing.Trace(TracingArea.OptimizeTexture, $"{string.Join(", ", users)} will not merged because UV is tile-ed but wrap mode is unknown");
-                            return null;
+                            return false;
                         }
-                        break;
+                        return true;
                     case TextureWrapMode.Clamp:
                         if (tile != 0)
                         {
                             Tracing.Trace(TracingArea.OptimizeTexture, $"{string.Join(", ", users)} will not merged because UV is tile-ed and wrap mode is clamp");
-                            return null;
+                            return false;
                         }
-                        break;
+                        return true;
                     case TextureWrapMode.MirrorOnce:
                         if (tile is not -1 and not 0)
                         {
                             Tracing.Trace(TracingArea.OptimizeTexture, $"{string.Join(", ", users)} will not merged because UV is tile-ed and wrap mode is MirrorOnce");
-                            return null;
+                            return false;
                         }
-                        break;
+                        return true;
                     case TextureWrapMode.Repeat:
                     case TextureWrapMode.Mirror:
                         // no problem
-                        break;
+                        return true;
                     default:
                         throw new InvalidOperationException($"Unknown wrap mode: {wrapMode}");
                 }
@@ -1435,7 +1438,6 @@ internal struct OptimizeTextureImpl {
         }
 
 
-        [Serializable]
         public class Island
         {
             public List<Triangle> triangles;
@@ -1443,8 +1445,8 @@ internal struct OptimizeTextureImpl {
             public Vector2 MaxPos;
             public int tileU;
             public int tileV;
-            [FormerlySerializedAs("flipX")] public bool flipU;
-            [FormerlySerializedAs("flipY")] public bool flipV;
+            public bool flipU;
+            public bool flipV;
 
             public Island(Island source)
             {

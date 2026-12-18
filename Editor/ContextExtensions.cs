@@ -67,6 +67,13 @@ namespace Anatawa12.AvatarOptimizer
             return null;
         }
 
+        /// <summary>
+        /// Returns the root transform of animation paths of the animator.
+        /// This is the avatarRoot of the animator at the beginning of Avatar Optimizer.
+        /// </summary>
+        public static Transform GetAnimatorBindingRoot(this BuildContext context, Animator animator) =>
+            context.GetState<Processors.AnimatorAvatarRootState>().GetBindingRoot(animator);
+
         public static IEnumerable<Material> GetAllPossibleMaterialFor(this BuildContext context, Renderer renderer)
         {
             if (context == null) throw new ArgumentNullException(nameof(context));

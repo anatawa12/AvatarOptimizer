@@ -21,6 +21,24 @@ The format is based on [Keep a Changelog].
 
 ### Security
 
+## [1.9.26] - 2026-12-17
+### Fixed
+- StackOverflow with models with thousands of islands [`#1837`](https://github.com/anatawa12/AvatarOptimizer/pull/1837)
+- Assertion failure with Merge Bone on recent Unity 6 [`#1839`](https://github.com/anatawa12/AvatarOptimizer/pull/1839)
+  - This also fixes BlendShapes of some vertices being transformed incorrectly by Merge Bone
+
+## [1.9.25] - 2026-11-30
+### Fixed
+- Animations of Animators with "Nested Armature" hierarchy are processed relative to wrong GameObject [`#1832`](https://github.com/anatawa12/AvatarOptimizer/pull/1832)
+  - This fixes compatibility with [VRC相棒ギミック](https://heartful-factory.booth.pm/items/6380336)
+
+## [1.9.24] - 2026-11-27
+### Fixed
+- Small fixes for Preview system and removal provider API [`#1831`](https://github.com/anatawa12/AvatarOptimizer/pull/1831)
+  - Small memory leaks
+  - Inaccurate preview and API result for Remove Mesh By Box
+  - Mesh removal preview fails with an exception in rare cases
+
 ## [1.9.23] - 2026-11-17
 ### Added
 - Version information on each component [`#1820`](https://github.com/anatawa12/AvatarOptimizer/pull/1820)
@@ -1575,7 +1593,10 @@ The format is based on [Keep a Changelog].
 - Merge Bone
 - Clear Endpoint Position
 
-[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.23...HEAD
+[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.26...HEAD
+[1.9.26]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25...v1.9.26
+[1.9.25]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24...v1.9.25
+[1.9.24]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.23...v1.9.24
 [1.9.23]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.22...v1.9.23
 [1.9.22]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.21...v1.9.22
 [1.9.21]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.20...v1.9.21

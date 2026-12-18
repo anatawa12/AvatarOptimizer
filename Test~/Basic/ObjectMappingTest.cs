@@ -711,6 +711,52 @@ namespace Anatawa12.AvatarOptimizer.Test
 
         }
 
+        // With "Nested Armature", the root of animation paths is a descendant of the Animator,
+        // but bindings for Animator at the root path target the Animator itself.
+        [Test]
+        public void AnimatorBindingAtRootPathOfNestedArmature()
+        {
+            var root = new GameObject();
+            var animatorObject = Utils.NewGameObject("AnimatorObject", root.transform);
+            var animator = animatorObject.AddComponent<Animator>();
+            var model = Utils.NewGameObject("Model", animatorObject.transform);
+            var child = Utils.NewGameObject("child", model.transform);
+
+            var builder = new ObjectMappingBuilder<DummyPropInfo>(root);
+            child.name = "renamed";
+
+            var built = builder.BuildObjectMapping();
+
+            var mapper = built.CreateAnimationMapper(model, animator);
+            // the Animator is kept so the binding is kept as is
+            Assert.That(mapper.MapBinding("", typeof(Animator), "RootT.x"), Is.Null);
+            // other bindings are relative to the root
+            Assert.That(mapper.MapBinding("child", typeof(GameObject), Props.IsActive),
+                Is.EquivalentTo(new[] { B("renamed", typeof(GameObject), Props.IsActive, 0) }));
+            Assert.That(mapper.MapPath("child", typeof(Transform)), Is.EqualTo("renamed"));
+
+            // without the Animator, the root GameObject does not have Animator so the binding is removed
+            var mapperWithoutAnimator = built.CreateAnimationMapper(model);
+            Assert.That(mapperWithoutAnimator.MapBinding("", typeof(Animator), "RootT.x"), Is.Empty);
+        }
+
+        [Test]
+        public void AnimatorBindingAtRootPathOfNestedArmatureWithRemovedAnimator()
+        {
+            var root = new GameObject();
+            var animatorObject = Utils.NewGameObject("AnimatorObject", root.transform);
+            var animator = animatorObject.AddComponent<Animator>();
+            var model = Utils.NewGameObject("Model", animatorObject.transform);
+
+            var builder = new ObjectMappingBuilder<DummyPropInfo>(root);
+            Object.DestroyImmediate(animator);
+
+            var built = builder.BuildObjectMapping();
+
+            var mapper = built.CreateAnimationMapper(model, animator);
+            Assert.That(mapper.MapBinding("", typeof(Animator), "RootT.x"), Is.Empty);
+        }
+
         [Test]
         public void MultipleObjectOnSingleObject()
         {

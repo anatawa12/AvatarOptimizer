@@ -21,6 +21,41 @@ The format is based on [Keep a Changelog].
 
 ### Security
 
+## [1.9.26] - 2026-12-17
+### Fixed
+- Assertion failure with Merge Bone on recent Unity 6 [`#1839`](https://github.com/anatawa12/AvatarOptimizer/pull/1839)
+  - This also fixes BlendShapes of some vertices being transformed incorrectly by Merge Bone
+
+## [1.9.26-beta.1] - 2026-12-13
+### Fixed
+- StackOverflow with models with thousands of islands [`#1837`](https://github.com/anatawa12/AvatarOptimizer/pull/1837)
+
+## [1.9.25] - 2026-11-30
+## [1.9.25-beta.1] - 2026-11-29
+### Fixed
+- Animations of Animators with "Nested Armature" hierarchy are processed relative to wrong GameObject [`#1832`](https://github.com/anatawa12/AvatarOptimizer/pull/1832)
+  - This fixes compatibility with [VRC相棒ギミック](https://heartful-factory.booth.pm/items/6380336)
+
+## [1.9.24] - 2026-11-27
+## [1.9.24-rc.1] - 2026-11-25
+### Fixed
+- Small fixes for preview system and removal provider API [`#1831`](https://github.com/anatawa12/AvatarOptimizer/pull/1831)
+  - Small memory leaks
+  - Inaccurate preview and API result for Remove Mesh By Box
+  - Mesh removal preview fails with an exception in rare cases
+
+## [1.9.24-beta.1] - 2026-11-23
+### Fixed
+- Several behavior changes caused by BlendTree related animator optimizations [`#1830`](https://github.com/anatawa12/AvatarOptimizer/pull/1830)
+  - Merge BlendTree Layer changed playback speed of time dependent animations.
+    - Layers with time dependent animations are no longer merged.
+    - This also fixes Speed, Cycle Offset and their parameters of the state being ignored.
+  - Merge BlendTree Layer lost Mirror, Foot IK and IK Pass settings.
+    - Layers with those settings are no longer merged.
+  - Entry-Exit to BlendTree lost Mirror, Foot IK and Cycle Offset settings of states.
+    - Mirror and Cycle Offset are now kept if they are the same for all states. Layers with Foot IK are no longer converted.
+  - Entry-Exit to BlendTree converted layers with animations that swap objects like materials over time.
+
 ## [1.9.23] - 2026-11-17
 ## [1.9.23-rc.1] - 2026-11-16
 ### Added
@@ -2422,7 +2457,14 @@ This release is mistake.
 - Merge Bone
 - Clear Endpoint Position
 
-[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.23...HEAD
+[Unreleased]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.26...HEAD
+[1.9.26]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.26-beta.1...v1.9.26
+[1.9.26-beta.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25...v1.9.26-beta.1
+[1.9.25]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.25-beta.1...v1.9.25
+[1.9.25-beta.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24...v1.9.25-beta.1
+[1.9.24]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24-rc.1...v1.9.24
+[1.9.24-rc.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.24-beta.1...v1.9.24-rc.1
+[1.9.24-beta.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.23...v1.9.24-beta.1
 [1.9.23]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.23-rc.1...v1.9.23
 [1.9.23-rc.1]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.22...v1.9.23-rc.1
 [1.9.22]: https://github.com/anatawa12/AvatarOptimizer/compare/v1.9.22-rc.2...v1.9.22
