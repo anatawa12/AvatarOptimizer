@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Anatawa12.AvatarOptimizer
 {
@@ -35,10 +34,10 @@ namespace Anatawa12.AvatarOptimizer
             public IEnumerable<TKey> Keys => _base.Keys;
             public IEnumerable<TValueCasted> Values => _base.Values;
 
-            public bool TryGetValue(TKey key, [MaybeNullWhen(false)] out TValueCasted value)
+            public bool TryGetValue(TKey key, out TValueCasted value)
             {
                 var result = _base.TryGetValue(key, out var original);
-                value = original;
+                value = original!;
                 return result;
             }
         }

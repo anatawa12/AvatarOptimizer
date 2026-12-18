@@ -43,7 +43,7 @@ namespace Anatawa12.AvatarOptimizer
                 var value = self[key];
                 while (value != null && self.TryGetValue(value, out var mapped))
                     value = mapped;
-                self[key] = value;
+                self[key] = value!;
             }
         }
 
