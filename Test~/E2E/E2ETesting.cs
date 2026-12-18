@@ -1666,6 +1666,8 @@ namespace Anatawa12.AvatarOptimizer.Test.E2E
             SkinnedMeshRenderer renderer, int[] indices)
         {
             descriptor.lipSync = VRC.SDKBase.VRC_AvatarDescriptor.LipSyncStyle.Default;
+            // NDMF < 1.8.2 switches lipSync to VisemeBlendShape if VisemeSkinnedMesh is set (bdunderscore/ndmf#668)
+            descriptor.VisemeSkinnedMesh = null;
             descriptor.enableEyeLook = true;
             descriptor.customEyeLookSettings.eyelidType = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.EyelidType.Blendshapes;
             descriptor.customEyeLookSettings.eyelidsSkinnedMesh = renderer;
