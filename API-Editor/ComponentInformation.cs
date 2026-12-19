@@ -61,6 +61,9 @@ namespace Anatawa12.AvatarOptimizer.API
         internal sealed override void ApplySpecialMappingInternal(Component component, MappingSource collector) =>
             ApplySpecialMapping((TComponent)component, collector);
 
+        internal sealed override object? CaptureOriginalStateInternal(Component component) =>
+            CaptureOriginalState((TComponent)component);
+
         /// <summary>
         /// Collects runtime dependencies and runtime behavior information of <see cref="component"/>.
         ///
@@ -97,6 +100,13 @@ namespace Anatawa12.AvatarOptimizer.API
         protected virtual void ApplySpecialMapping(TComponent component, MappingSource mappingSource)
         {
         }
+
+        /// <summary>
+        /// Captures the state of the component before Avatar Optimizer processing.
+        /// The state can be retrieved in <see cref="ApplySpecialMapping"/> with <see cref="MappingSource.GetOriginalState{TState}"/>.
+        /// NOTE for external users: this API is subject to change in future releases.
+        /// </summary>
+        internal virtual object? CaptureOriginalState(TComponent component) => null;
 
         // Important note for future AAO developer
         // 1. You MUST NOT add abstract method onto this class
@@ -440,6 +450,13 @@ namespace Anatawa12.AvatarOptimizer.API
         /// <typeparam name="T">The type of component</typeparam>
         [PublicAPI]
         public abstract MappedComponentInfo<GameObject> GetMappedGameObject(GameObject component);
+
+        /// <summary>
+        /// Gets the state of the component captured by
+        /// <see cref="ComponentInformation{TComponent}.CaptureOriginalState"/> before Avatar Optimizer processing.
+        /// NOTE for external users: this API is subject to change in future releases.
+        /// </summary>
+        internal abstract TState? GetOriginalState<TState>(Component component) where TState : class;
     }
 
     [PublicAPI]
