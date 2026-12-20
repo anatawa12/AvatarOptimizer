@@ -1106,8 +1106,8 @@ msgstr "BlendShape(s) for eyelids do not exist on the mesh or are not configured
 
 msgid "ApplyObjectMapping:VRCAvatarDescriptor:eyelids BlendShape Invalid:description"
 msgstr ""
-"This is an issue with the original avatar, not caused by Avatar Optimizer. "
-"If some BlendShapes are missing or unset, all eyelids BlendShapes would not work. "
+"This is an issue with the original avatar, not caused by Avatar Optimizer.\n"
+"If some BlendShapes are missing or unset, all eyelids BlendShapes would not work.\n"
 "Please check the Eyelids settings in the Avatar Descriptor."
 
 msgid "ApplyObjectMapping:VRCAvatarDescriptor:viseme BlendShape Removed"
@@ -1121,8 +1121,8 @@ msgstr "BlendShape(s) for viseme do not exist on the mesh or are not configured.
 
 msgid "ApplyObjectMapping:VRCAvatarDescriptor:viseme BlendShape Invalid:description"
 msgstr ""
-"This is an issue with the original avatar, not caused by Avatar Optimizer. "
-"If some BlendShapes are missing or unset, all viseme BlendShapes would not work. "
+"This is an issue with the original avatar, not caused by Avatar Optimizer.\n"
+"If some BlendShapes are missing or unset, all viseme BlendShapes would not work.\n"
 "Please check the Lip Sync settings in the Avatar Descriptor."
 
 #endregion
