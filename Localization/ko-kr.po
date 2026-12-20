@@ -1187,6 +1187,19 @@ msgstr "아바타 루트에서 Animator 컴포넌트를 찾을 수 없습니다.
 
 #endregion
 
+#region AnimatorAvatarRoot
+
+msgid "AnimatorAvatarRoot:changed"
+msgstr "최적화로 인해 Animator의 'Nested Armature' 상태가 변경되었습니다."
+
+msgid "AnimatorAvatarRoot:changed:description"
+msgstr ""
+"이 Animator의 애니메이션이 제대로 작동하지 않을 수 있습니다.\n"
+"Merge Bone 등의 컴포넌트로 Armature의 계층 구조를 변경했을 때 발생할 수 있습니다.\n"
+"AAO Trace and Optimize만 사용했는데도 이 문제가 발생한다면 AAO의 버그입니다. 문제를 제보해 주세요!"
+
+#endregion
+
 #region OptimizationWarnings
 
 msgid "OptimizationWarnings:multi-pass-rendering-with-same-material"
