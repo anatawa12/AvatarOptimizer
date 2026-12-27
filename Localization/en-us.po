@@ -884,6 +884,12 @@ msgstr "Endpoint Position Mode"
 msgid "ReplaceEndBoneWithEndpointPosition:prop:overridePosition"
 msgstr "Endpoint Position Override"
 
+msgid "ReplaceEndBoneWithEndpointPosition:validation:noTarget"
+msgstr "No PhysBone or Merge PhysBone component is attached to this GameObject."
+
+msgid "ReplaceEndBoneWithEndpointPosition:validation:mergeSource"
+msgstr "This component only affects PhysBones on this GameObject after merging. To also replace the end bones of a PhysBone merged into another GameObject, add another endpoint replacement component to that Merge PhysBone GameObject."
+
 msgid "ReplaceEndBoneWithEndpointPosition:validation:endpointPositionAlreadySet"
 msgstr "Endpoint Position is already set, so it cannot be replaced."
 

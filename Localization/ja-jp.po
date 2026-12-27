@@ -777,6 +777,12 @@ msgstr "Endpoint Positionの設定方法"
 msgid "ReplaceEndBoneWithEndpointPosition:prop:overridePosition"
 msgstr "Endpoint Position Override"
 
+msgid "ReplaceEndBoneWithEndpointPosition:validation:noTarget"
+msgstr "このGameObjectにはPhysBoneまたはMerge PhysBoneコンポーネントがありません。"
+
+msgid "ReplaceEndBoneWithEndpointPosition:validation:mergeSource"
+msgstr "このコンポーネントは統合後にこのGameObjectにあるPhysBoneにのみ適用されます。別のGameObjectに統合されたPhysBoneのEnd Boneも置き換えるには、対応するMerge PhysBoneがあるGameObjectにもこのコンポーネントを追加してください。"
+
 msgid "ReplaceEndBoneWithEndpointPosition:validation:endpointPositionAlreadySet"
 msgstr "Endpoint Positionがすでに設定されているため、置き換えることができません。"
 

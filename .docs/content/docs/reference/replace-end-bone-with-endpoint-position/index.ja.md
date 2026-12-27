@@ -10,6 +10,9 @@ weight: 100
 このコンポーネントはPhysBoneコンポーネントがあるGameObjectに追加してください。\
 当該GameObjectに複数のPhysBoneコンポーネントがある場合、その全てに設定が適用されます。
 
+統合したPhysBoneのEnd Boneを置き換えるには、[Merge PhysBone](../merge-physbone)があるGameObjectにこのコンポーネントを追加してください。統合元のGameObjectにある置き換えコンポーネントは、そのGameObjectに残るPhysBoneには引き続き適用されます。
+統合後のPhysBoneに処理が適用されます。このGameObjectに追加のVRC PhysBoneコンポーネントを配置する必要はありません。以前のバージョンで自動的に追加された未使用のPhysBoneがある場合は、その未使用コンポーネントを手動で削除してください。
+
 ## 利点 {#benefits}
 
 End BoneをEndpoint Positionに置き換えることにより、VRChatのPerformance Rankシステムにおける`PhysBone Affected Transforms`の数を減らすことができます。
