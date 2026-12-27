@@ -94,7 +94,10 @@ namespace Anatawa12.AvatarOptimizer.APIInternal
                     renderer.lightProbeUsage != LightProbeUsage.Off)
                     info.AddDependency(renderer.probeAnchor);
                 if (renderer.lightProbeUsage == LightProbeUsage.UseProxyVolume)
-                    info.AddDependency(renderer.lightProbeProxyVolumeOverride.transform);
+                {
+                    var proxyVolume = renderer.lightProbeProxyVolumeOverride;
+                    if (proxyVolume) info.AddDependency(proxyVolume.transform);
+                }
             }
         }
     }

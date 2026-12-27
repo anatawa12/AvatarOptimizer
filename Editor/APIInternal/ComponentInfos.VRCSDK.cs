@@ -943,7 +943,7 @@ namespace Anatawa12.AvatarOptimizer.APIInternal.VRCSDK
         {
             // the contact receiver receives contact event from the sender
             if (
-                collector.IsParameterUsed(component.parameter)
+                (component.parameter != null && collector.IsParameterUsed(component.parameter))
 #if AAO_VRCSDK3_AVATARS_MATERIAL_CONTACTS_AND_ADVANCED_PROXIMITY
                 || ((component.advancedParameters & ContactReceiver.AdvancedParameter.SenderType) != 0 &&
                     collector.IsParameterUsed(component.parameter + ContactReceiver.PARAM_SENDER_TYPE))
@@ -1023,12 +1023,16 @@ namespace Anatawa12.AvatarOptimizer.APIInternal.VRCSDK
         protected override void CollectDependency(VRCImpostorSettings component, ComponentDependencyCollector collector)
         {
             collector.AddDependency(component.transform, component).EvenIfDependantDisabled();
-            foreach (var transform in component.transformsToIgnore)
-                collector.AddDependency(transform, component).EvenIfDependantDisabled();
-            foreach (var transform in component.reparentHere)
-                collector.AddDependency(transform, component).EvenIfDependantDisabled();
-            foreach (var transform in component.extraChildTransforms)
-                collector.AddDependency(transform, component).EvenIfDependantDisabled();
+            // Those arrays have no initializer, so they are null if the component is added by script and not serialized yet.
+            if (component.transformsToIgnore != null)
+                foreach (var transform in component.transformsToIgnore)
+                    collector.AddDependency(transform, component).EvenIfDependantDisabled();
+            if (component.reparentHere != null)
+                foreach (var transform in component.reparentHere)
+                    collector.AddDependency(transform, component).EvenIfDependantDisabled();
+            if (component.extraChildTransforms != null)
+                foreach (var transform in component.extraChildTransforms)
+                    collector.AddDependency(transform, component).EvenIfDependantDisabled();
         }
     }
     
@@ -1051,6 +1055,7 @@ namespace Anatawa12.AvatarOptimizer.APIInternal.VRCSDK
             // declare dependency relationship
             foreach (var headChopBone in component.targetBones)
             {
+                if (headChopBone == null) continue;
                 collector.AddDependency(headChopBone.transform);
                 collector.AddDependency(headChopBone.transform, component).EvenIfDependantDisabled();
             }

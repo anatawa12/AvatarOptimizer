@@ -19,10 +19,15 @@ namespace Anatawa12.AvatarOptimizer.APIInternal.Externals
                 collector.AddDependency(transform);
             }
 
-            foreach (var collider in (IReadOnlyList<MonoBehaviour>)((dynamic)component).m_Colliders)
+            // m_Colliders and m_Exclusions can be null if the component is added by script and not serialized yet.
+            var colliders = (IReadOnlyList<MonoBehaviour>?)((dynamic)component).m_Colliders;
+            if (colliders != null)
             {
-                // DynamicBone ignores enabled/disabled of Collider Component AFAIK
-                collector.AddDependency(collider);
+                foreach (var collider in colliders)
+                {
+                    // DynamicBone ignores enabled/disabled of Collider Component AFAIK
+                    collector.AddDependency(collider);
+                }
             }
         }
 
@@ -34,7 +39,8 @@ namespace Anatawa12.AvatarOptimizer.APIInternal.Externals
 
         private static IEnumerable<Transform> GetAffectedTransforms(dynamic dynamicBone)
         {
-            var ignores = new HashSet<Transform>(dynamicBone.m_Exclusions);
+            var exclusions = (IEnumerable<Transform>?)dynamicBone.m_Exclusions;
+            var ignores = exclusions != null ? new HashSet<Transform>(exclusions) : new HashSet<Transform>();
             var queue = new Queue<Transform>();
             Transform root = dynamicBone.m_Root;
             queue.Enqueue(root ? root : (Transform)dynamicBone.transform);
