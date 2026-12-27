@@ -35,9 +35,28 @@ namespace Anatawa12.AvatarOptimizer.APIInternal.VRCSDK
         }
     }
 
+    internal sealed class OriginalDescriptorState
+    {
+        public HashSet<string>? VisemeMeshBlendShapes;
+        public int? EyelidsMeshBlendShapeCount;
+    }
+
     [ComponentInformation(typeof(VRC_AvatarDescriptor))]
     internal class VRCAvatarDescriptorInformation<T> : ComponentInformation<T> where T : VRC_AvatarDescriptor
     {
+        internal override object? CaptureOriginalState(T descriptor)
+        {
+            var state = new OriginalDescriptorState();
+            if (descriptor.lipSync == VRC_AvatarDescriptor.LipSyncStyle.VisemeBlendShape)
+            {
+                var mesh = descriptor.VisemeSkinnedMesh != null ? descriptor.VisemeSkinnedMesh.sharedMesh : null;
+                state.VisemeMeshBlendShapes = mesh != null
+                    ? Enumerable.Range(0, mesh.blendShapeCount).Select(mesh.GetBlendShapeName).ToHashSet()
+                    : new HashSet<string>();
+            }
+            return state;
+        }
+
         protected override void CollectDependency(T component,
             ComponentDependencyCollector collector)
         {
@@ -146,18 +165,28 @@ namespace Anatawa12.AvatarOptimizer.APIInternal.VRCSDK
                     else
                     {
                         component.VisemeSkinnedMesh = info.MappedComponent;
+                        var originalState = mappingSource.GetOriginalState<OriginalDescriptorState>(component);
                         var removed = false;
+                        var invalid = false;
                         foreach (ref var shapeName in component.VisemeBlendShapes.AsSpan())
                         {
                             if (info.TryMapProperty($"blendShape.{shapeName}", out var mapped)
                                 && mapped.Component == info.MappedComponent)
                                 shapeName = ParseBlendShapeProperty(mapped.Property);
+                            else if (originalState?.VisemeMeshBlendShapes is { } originalNames
+                                     && (shapeName == null || !originalNames.Contains(shapeName)))
+                                invalid = true; // the avatar was broken before Avatar Optimizer processing
                             else
                                 removed = true;
                         }
 
                         if (removed)
                             BuildLog.LogError("ApplyObjectMapping:VRCAvatarDescriptor:viseme BlendShape Removed");
+                        else if (invalid)
+                        {
+                            // Not reported for now: some tools leave BlendShapes partially unset, and the user may not be able to fix it.
+                            // BuildLog.LogWarning("ApplyObjectMapping:VRCAvatarDescriptor:viseme BlendShape Invalid", component);
+                        }
                     }
 
                     break;
@@ -185,6 +214,19 @@ namespace Anatawa12.AvatarOptimizer.APIInternal.VRCSDK
     [ComponentInformation(typeof(VRCAvatarDescriptor))]
     internal class VRCAvatarDescriptorInformation : VRCAvatarDescriptorInformation<VRCAvatarDescriptor>
     {
+        internal override object? CaptureOriginalState(VRCAvatarDescriptor descriptor)
+        {
+            var state = (OriginalDescriptorState)base.CaptureOriginalState(descriptor)!;
+            if (descriptor.enableEyeLook
+                && descriptor.customEyeLookSettings.eyelidType == VRCAvatarDescriptor.EyelidType.Blendshapes)
+            {
+                var renderer = descriptor.customEyeLookSettings.eyelidsSkinnedMesh;
+                var mesh = renderer != null ? renderer.sharedMesh : null;
+                state.EyelidsMeshBlendShapeCount = mesh != null ? mesh.blendShapeCount : 0;
+            }
+            return state;
+        }
+
         protected override void CollectDependency(VRCAvatarDescriptor component,
             ComponentDependencyCollector collector)
         {
@@ -491,19 +533,29 @@ namespace Anatawa12.AvatarOptimizer.APIInternal.VRCSDK
                         else
                         {
                             component.customEyeLookSettings.eyelidsSkinnedMesh = info.MappedComponent;
+                            var originalState = mappingSource.GetOriginalState<OriginalDescriptorState>(component);
                             var removed = false;
+                            var invalid = false;
                             foreach (ref var eyelidsBlendshape in component.customEyeLookSettings.eyelidsBlendshapes
                                          .AsSpan())
                             {
                                 if (info.TryMapProperty(VProp.BlendShapeIndex(eyelidsBlendshape), out var mapped)
                                     && mapped.Component == info.MappedComponent)
                                     eyelidsBlendshape = VProp.ParseBlendShapeIndex(mapped.Property);
+                                else if (originalState?.EyelidsMeshBlendShapeCount is { } originalCount
+                                         && (eyelidsBlendshape < 0 || eyelidsBlendshape >= originalCount))
+                                    invalid = true; // the avatar was broken before Avatar Optimizer processing
                                 else
                                     removed = true;
                             }
 
                             if (removed)
                                 BuildLog.LogError("ApplyObjectMapping:VRCAvatarDescriptor:eyelids BlendShape Removed");
+                            else if (invalid)
+                            {
+                                // Not reported for now: some tools leave BlendShapes partially unset, and the user may not be able to fix it.
+                                // BuildLog.LogWarning("ApplyObjectMapping:VRCAvatarDescriptor:eyelids BlendShape Invalid", component);
+                            }
                         }
                     }
                         break;

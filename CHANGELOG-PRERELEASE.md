@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog].
 ### Removed
 
 ### Fixed
+- Error with broken viseme or eyelids BlendShapes in the original avatar `#1841`
 
 ### Security
 

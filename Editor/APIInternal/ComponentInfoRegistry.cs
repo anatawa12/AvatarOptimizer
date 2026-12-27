@@ -162,6 +162,8 @@ namespace Anatawa12.AvatarOptimizer.APIInternal
             internal override void ApplySpecialMappingInternal(Component component, API.MappingSource mappingSource)
             {
             }
+
+            internal override object? CaptureOriginalStateInternal(Component component) => null;
         }
 
         public static string GetAsText()

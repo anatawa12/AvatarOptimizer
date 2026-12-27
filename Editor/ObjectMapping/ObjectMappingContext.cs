@@ -20,14 +20,36 @@ namespace Anatawa12.AvatarOptimizer
     internal class ObjectMappingContext : IExtensionContext
     {
         public ObjectMappingBuilder<PropertyInfo>? MappingBuilder { get; private set; }
+        private Dictionary<Component, object>? _originalStates;
 
         public void OnActivate(BuildContext context)
         {
             var avatarTagComponent = context.AvatarRootObject.GetComponentInChildren<AvatarTagComponent>(true);
             if (avatarTagComponent == null)
+            {
                 MappingBuilder = null;
+                _originalStates = null;
+            }
             else
+            {
                 MappingBuilder = new ObjectMappingBuilder<PropertyInfo>(context.AvatarRootObject);
+                _originalStates = CaptureOriginalStates(context);
+            }
+        }
+
+        private static Dictionary<Component, object> CaptureOriginalStates(BuildContext context)
+        {
+            var states = new Dictionary<Component, object>();
+            foreach (var component in context.GetComponents<Component>())
+            {
+                if (!ComponentInfoRegistry.TryGetInformation(component.GetType(), out var info)) continue;
+                using (ErrorReport.WithContextObject(component))
+                {
+                    if (info.CaptureOriginalStateInternal(component) is { } state)
+                        states.Add(component, state);
+                }
+            }
+            return states;
         }
 
         public void OnDeactivate(BuildContext context)
@@ -37,7 +59,7 @@ namespace Anatawa12.AvatarOptimizer
             Tracing.Trace(TracingArea.ApplyObjectMapping, $"Deactivating ObjectMappingContext");
 
             var mapping = MappingBuilder.BuildObjectMapping();
-            var mappingSource = new MappingSourceImpl(mapping);
+            var mappingSource = new MappingSourceImpl(mapping, _originalStates ?? new Dictionary<Component, object>());
 
             // replace all objects
             foreach (var component in context.GetComponents<Component>())
@@ -130,10 +152,12 @@ namespace Anatawa12.AvatarOptimizer
     class MappingSourceImpl : MappingSource
     {
         private readonly ObjectMapping _mapping;
+        private readonly IReadOnlyDictionary<Component, object> _originalStates;
 
-        public MappingSourceImpl(ObjectMapping mapping)
+        public MappingSourceImpl(ObjectMapping mapping, IReadOnlyDictionary<Component, object> originalStates)
         {
             _mapping = mapping;
+            _originalStates = originalStates;
         }
 
         private MappedComponentInfo<T> GetMappedInternal<T>(T component) where T : Object
@@ -148,6 +172,9 @@ namespace Anatawa12.AvatarOptimizer
 
         public override MappedComponentInfo<GameObject> GetMappedGameObject(GameObject component) =>
             GetMappedInternal(component);
+
+        internal override TState? GetOriginalState<TState>(Component component) where TState : class =>
+            _originalStates.TryGetValue(component, out var state) ? state as TState : null;
 
         private class OriginalComponentInfo<T> : MappedComponentInfo<T> where T : Object
         {

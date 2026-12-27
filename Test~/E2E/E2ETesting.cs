@@ -1586,6 +1586,126 @@ namespace Anatawa12.AvatarOptimizer.Test.E2E
             Assert.That(target.transform.parent, Is.EqualTo(model.transform));
             Assert.That(target.name, Is.EqualTo("Target"));
         }
+
+#if AAO_VRCSDK3_AVATARS
+        // https://github.com/anatawa12/AvatarOptimizer/issues/1834
+        // Viseme settings broken on the original avatar should not be an error, while breaking them with AAO should be an error.
+        private static readonly string[] Issue1834VisemeNames = Enumerable
+            .Range(0, (int)VRC.SDKBase.VRC_AvatarDescriptor.Viseme.Count).Select(i => $"viseme{i}").ToArray();
+
+        private static (GameObject avatar, VRC.SDK3.Avatars.Components.VRCAvatarDescriptor descriptor, SkinnedMeshRenderer face)
+            Issue1834CreateAvatar(string[] visemeBlendShapes)
+        {
+            var avatar = TestUtils.NewAvatar();
+            TestUtils.SetFxLayer(avatar, new AnimatorController());
+            avatar.AddComponent<TraceAndOptimize>();
+
+            var mesh = TestUtils.NewCubeMesh();
+            foreach (var name in Issue1834VisemeNames)
+                mesh.AddBlendShapeFrame(name, 100, TestUtils.NewCubeBlendShapeFrame((0, Vector3.up)), null, null);
+            var face = Utils.NewGameObject("Face", avatar.transform).AddComponent<SkinnedMeshRenderer>();
+            face.sharedMesh = mesh;
+
+            var descriptor = avatar.GetComponent<VRC.SDK3.Avatars.Components.VRCAvatarDescriptor>();
+            descriptor.lipSync = VRC.SDKBase.VRC_AvatarDescriptor.LipSyncStyle.VisemeBlendShape;
+            descriptor.VisemeSkinnedMesh = face;
+            descriptor.VisemeBlendShapes = visemeBlendShapes;
+            return (avatar, descriptor, face);
+        }
+
+        [Test]
+        public void Issue1834_VisemeBlendShapeMissingOnOriginalAvatarIsNotError()
+        {
+            var visemes = Issue1834VisemeNames.ToArray();
+            visemes[1] = "missing";
+            visemes[2] = "";
+            var (avatar, descriptor, _) = Issue1834CreateAvatar(visemes);
+
+            LogTestUtility.Test(_ => AvatarProcessor.ProcessAvatar(avatar));
+
+            Assert.That(descriptor.VisemeBlendShapes, Is.EqualTo(visemes));
+        }
+
+        [Test]
+        public void Issue1834_VisemeBlendShapeFrozenByFreezeBlendShapeIsError()
+        {
+            var visemes = Issue1834VisemeNames.ToArray();
+            visemes[1] = "missing";
+            var (avatar, _, face) = Issue1834CreateAvatar(visemes);
+            face.gameObject.AddComponent<FreezeBlendShape>().shapeKeysSet.SetValueNonPrefab(new[] { visemes[0] });
+
+            LogTestUtility.Test(scope =>
+            {
+                scope.ExpectError(ErrorSeverity.NonFatal, "FreezeBlendShape:warning:animation");
+                scope.ExpectError(ErrorSeverity.Error, "ApplyObjectMapping:VRCAvatarDescriptor:viseme BlendShape Removed");
+                AvatarProcessor.ProcessAvatar(avatar);
+            });
+        }
+
+        [Test]
+        public void Issue1834_VisemeBlendShapeAddedByMergeSkinnedMeshIsNotWarned()
+        {
+            // The viseme mesh is the merge target and has no BlendShapes before merging.
+            var (avatar, descriptor, face) = Issue1834CreateAvatar(Issue1834VisemeNames.ToArray());
+            var merged = Utils.NewGameObject("Merged", avatar.transform);
+            var mergedRenderer = merged.AddComponent<SkinnedMeshRenderer>();
+            mergedRenderer.probeAnchor = merged.transform;
+            mergedRenderer.rootBone = merged.transform;
+            var mergeSkinnedMesh = merged.AddComponent<MergeSkinnedMesh>();
+            mergeSkinnedMesh.blendShapeMode = MergeSkinnedMesh.BlendShapeMode.MergeSameName;
+            mergeSkinnedMesh.renderersSet.SetValueNonPrefab(new[] { face });
+            descriptor.VisemeSkinnedMesh = mergedRenderer;
+
+            LogTestUtility.Test(_ => AvatarProcessor.ProcessAvatar(avatar));
+
+            Assert.That(descriptor.VisemeSkinnedMesh, Is.EqualTo(mergedRenderer));
+            Assert.That(descriptor.VisemeBlendShapes, Is.EqualTo(Issue1834VisemeNames));
+        }
+
+        private static void Issue1834SetEyelids(VRC.SDK3.Avatars.Components.VRCAvatarDescriptor descriptor,
+            SkinnedMeshRenderer renderer, int[] indices)
+        {
+            descriptor.lipSync = VRC.SDKBase.VRC_AvatarDescriptor.LipSyncStyle.Default;
+            // NDMF < 1.8.2 switches lipSync to VisemeBlendShape if VisemeSkinnedMesh is set (bdunderscore/ndmf#668)
+            descriptor.VisemeSkinnedMesh = null;
+            descriptor.enableEyeLook = true;
+            descriptor.customEyeLookSettings.eyelidType = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.EyelidType.Blendshapes;
+            descriptor.customEyeLookSettings.eyelidsSkinnedMesh = renderer;
+            descriptor.customEyeLookSettings.eyelidsBlendshapes = indices;
+        }
+
+        [Test]
+        public void Issue1834_EyelidsBlendShapeOutOfRangeOnOriginalAvatarIsNotError()
+        {
+            // The eyelids mesh has no BlendShapes on the original avatar, and T&O freezes BlendShapes merged into it.
+            var (avatar, descriptor, face) = Issue1834CreateAvatar(Issue1834VisemeNames.ToArray());
+            var merged = Utils.NewGameObject("Merged", avatar.transform);
+            var mergedRenderer = merged.AddComponent<SkinnedMeshRenderer>();
+            mergedRenderer.probeAnchor = merged.transform;
+            mergedRenderer.rootBone = merged.transform;
+            var mergeSkinnedMesh = merged.AddComponent<MergeSkinnedMesh>();
+            mergeSkinnedMesh.blendShapeMode = MergeSkinnedMesh.BlendShapeMode.MergeSameName;
+            mergeSkinnedMesh.renderersSet.SetValueNonPrefab(new[] { face });
+            Issue1834SetEyelids(descriptor, mergedRenderer, new[] { 0, 1, 2 });
+
+            LogTestUtility.Test(_ => AvatarProcessor.ProcessAvatar(avatar));
+        }
+
+        [Test]
+        public void Issue1834_EyelidsBlendShapeFrozenByFreezeBlendShapeIsError()
+        {
+            var (avatar, descriptor, face) = Issue1834CreateAvatar(Issue1834VisemeNames.ToArray());
+            Issue1834SetEyelids(descriptor, face, new[] { 0, 1, 2 });
+            face.gameObject.AddComponent<FreezeBlendShape>().shapeKeysSet.SetValueNonPrefab(new[] { Issue1834VisemeNames[0] });
+
+            LogTestUtility.Test(scope =>
+            {
+                scope.ExpectError(ErrorSeverity.NonFatal, "FreezeBlendShape:warning:animation");
+                scope.ExpectError(ErrorSeverity.Error, "ApplyObjectMapping:VRCAvatarDescriptor:eyelids BlendShape Removed");
+                AvatarProcessor.ProcessAvatar(avatar);
+            });
+        }
+#endif
         #endregion
     }
 }
