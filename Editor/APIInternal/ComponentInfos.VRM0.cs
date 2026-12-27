@@ -96,8 +96,8 @@ namespace Anatawa12.AvatarOptimizer.APIInternal
 
         protected override void CollectMutations(VRMLookAtBoneApplyer component, ComponentMutationsCollector collector)
         {
-            collector.TransformRotation(component.LeftEye.Transform);
-            collector.TransformRotation(component.RightEye.Transform);
+            if (component.LeftEye.Transform) collector.TransformRotation(component.LeftEye.Transform);
+            if (component.RightEye.Transform) collector.TransformRotation(component.RightEye.Transform);
         }
     }
 
