@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog].
 ### Added
 
 ### Changed
+- Trace and Optimize can now merge skinned meshes targeted by the same Material Contacts.
 
 ### Deprecated
 

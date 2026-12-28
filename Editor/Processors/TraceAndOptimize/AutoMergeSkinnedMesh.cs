@@ -135,14 +135,15 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 var (activeness, activenessAnimationLocations) = activenessInfo.Value;
 
                 var rendererAnimationLocations =
-                    GetAnimationLocationsForRendererAnimation(context, (SkinnedMeshRenderer)meshInfo2.SourceRenderer);
+                    GetAnimationLocationsForRendererAnimation(context, (SkinnedMeshRenderer)meshInfo2.SourceRenderer,
+                        out var materialContactWriters);
                 if (rendererAnimationLocations == null)
                     continue; // animating renderer properties with non animator is not supported
 
                 var vrmFirstPersonFlag = GetVrmFirstPersonFlag(context, meshInfo2.SourceRenderer);
 
                 var key = new CategorizationKey(meshInfo2, activeness, activenessAnimationLocations,
-                    rendererAnimationLocations, vrmFirstPersonFlag);
+                    rendererAnimationLocations, materialContactWriters, vrmFirstPersonFlag);
                 if (!categorizedMeshes.TryGetValue(key, out var list))
                 {
                     list = new List<MeshInfo2>();
@@ -181,7 +182,8 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
             foreach (var (key, meshInfosBeforeAnimator) in categorizedMeshes)
             foreach (var (meshInfos, animatorRoot) in CategorizeByAnimatorRoots(context, meshInfosBeforeAnimator))
             {
-                if (key.RendererAnimationLocations.Count != 0 && !state.MergeMaterialAnimatingSkinnedMesh)
+                if (!state.MergeMaterialAnimatingSkinnedMesh &&
+                    (key.RendererAnimationLocations.Count != 0 || key.MaterialContactWriters.Count != 0))
                     continue;
 
                 if (key.Activeness != Activeness.Animating)
@@ -496,8 +498,11 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
         // defaultValue will be null if the animation is always applied. this means default value does not matter
         private static EqualsHashSet<(string property, float? defaultValue, EqualsHashSet<AnimationLocation> locations)>?
             GetAnimationLocationsForRendererAnimation(
-                BuildContext context, SkinnedMeshRenderer component)
+                BuildContext context, SkinnedMeshRenderer component,
+                out EqualsHashSet<(string property, Component writer)> materialContactWriters)
         {
+            materialContactWriters = EqualsHashSet<(string, Component)>.Empty;
+            HashSet<(string, Component)>? writers = null;
             var locations = new HashSet<(string property, float? defaultValue, EqualsHashSet<AnimationLocation> location)>();
             var animationComponent = context.GetAnimationComponent(component);
 
@@ -506,6 +511,20 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 if (property == Props.EnabledFor(typeof(SkinnedMeshRenderer))) continue; // m_Enabled is proceed separatedly
                 if (!node.ComponentNodes.Any()) continue; // skip empty nodes, likely means PPtr animation
                 if (property.StartsWith("blendShape.", StringComparison.Ordinal)) continue; // blendShapes are renamed so we don't need to collect animation location
+#if AAO_VRCSDK3_AVATARS_MATERIAL_CONTACTS_AND_ADVANCED_PROXIMITY
+                // A receiver writes the same arrays to every target. Equal property names alone are not
+                // sufficient: two different receivers can publish different data under the same name.
+                if (node.ComponentNodes.First() is AnimatorParsersV2.VariableComponentPropModNode
+                        { Component: VRC.Dynamics.ContactReceiver receiver } &&
+                    (property == $"material.{receiver.ShaderPropertyNameTransforms}" ||
+                     property == $"material.{receiver.ShaderPropertyNameData}") &&
+                    node.ComponentNodes.All(x => x is AnimatorParsersV2.VariableComponentPropModNode &&
+                                                 x.Component == receiver))
+                {
+                    (writers ??= new HashSet<(string, Component)>()).Add((property, receiver));
+                    continue;
+                }
+#endif
                 if (node.ComponentNodes.Any(x => x is not AnimatorParsersV2.AnimatorPropModNode<AnimatorParsersV2.FloatValueInfo>))
                     return null;
 
@@ -525,6 +544,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                     new EqualsHashSet<AnimationLocation>(AnimationLocation.CollectAnimationLocation(node))));
             }
 
+            if (writers != null) materialContactWriters = new EqualsHashSet<(string, Component)>(writers);
             return new EqualsHashSet<(string property, float? defaultValue, EqualsHashSet<AnimationLocation> location)>(locations);
         }
 
@@ -860,6 +880,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
             // defaultValue will be null if the animation is always applied. this means default value does not matter
             public EqualsHashSet<(string property, float? defaultValue, EqualsHashSet<AnimationLocation> locations)>
                 RendererAnimationLocations;
+            public EqualsHashSet<(string property, Component writer)> MaterialContactWriters;
             public Activeness Activeness;
             public VrmFirstPersonFlag VrmFirstPersonFlag;
 
@@ -885,6 +906,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 EqualsHashSet<(bool initial, EqualsHashSet<AnimationLocation> animation)> activenessAnimationLocations,
                 EqualsHashSet<(string property, float? defaultValue, EqualsHashSet<AnimationLocation> locations)>
                     rendererAnimationLocations,
+                EqualsHashSet<(string property, Component writer)> materialContactWriters,
                 VrmFirstPersonFlag vrmFirstPersonFlag
             )
             {
@@ -893,6 +915,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 HasNormals = meshInfo2.HasNormals;
                 ActivenessAnimationLocations = activenessAnimationLocations;
                 RendererAnimationLocations = rendererAnimationLocations;
+                MaterialContactWriters = materialContactWriters;
                 Activeness = activeness;
                 VrmFirstPersonFlag = vrmFirstPersonFlag;
 
@@ -918,6 +941,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 return HasNormals == other.HasNormals &&
                        ActivenessAnimationLocations.Equals(other.ActivenessAnimationLocations) &&
                        RendererAnimationLocations.Equals(other.RendererAnimationLocations) &&
+                       MaterialContactWriters.Equals(other.MaterialContactWriters) &&
                        Activeness == other.Activeness &&
                        VrmFirstPersonFlag == other.VrmFirstPersonFlag &&
                        Bounds.Equals(other.Bounds) &&
@@ -945,6 +969,7 @@ namespace Anatawa12.AvatarOptimizer.Processors.TraceAndOptimizes
                 hashCode.Add(HasNormals);
                 hashCode.Add(ActivenessAnimationLocations);
                 hashCode.Add(RendererAnimationLocations);
+                hashCode.Add(MaterialContactWriters);
                 hashCode.Add(Activeness);
                 hashCode.Add(VrmFirstPersonFlag);
                 hashCode.Add(Bounds);
