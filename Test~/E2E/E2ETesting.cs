@@ -1418,6 +1418,67 @@ namespace Anatawa12.AvatarOptimizer.Test.E2E
             Assert.That(testComponent != null, "testComponent != null");
         }
 
+#if AAO_VRCSDK3_AVATARS_MATERIAL_CONTACTS_AND_ADVANCED_PROXIMITY
+        // https://github.com/anatawa12/AvatarOptimizer/issues/1806
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Issue1806_MaterialContactsMergeOnlyCommonTargets(bool skipMaterialAnimation)
+        {
+            var avatar = TestUtils.NewAvatar();
+            avatar.AddComponent<TraceAndOptimize>().debugOptions.skipMergeMaterialAnimatingSkinnedMesh = skipMaterialAnimation;
+            TestUtils.SetFxLayer(avatar, new AnimatorControllerBuilder("").Build());
+            var bone = Utils.NewGameObject("Bone", avatar.transform).transform;
+            var material = new Material(Shader.Find("Standard"));
+            SkinnedMeshRenderer NewRenderer(string name)
+            {
+                var smr = Utils.NewGameObject(name, avatar.transform).AddComponent<SkinnedMeshRenderer>();
+                smr.sharedMesh = TestUtils.NewCubeMeshWithBone();
+                smr.sharedMaterial = material;
+                smr.bones = new[] { bone };
+                smr.rootBone = smr.probeAnchor = bone;
+                smr.localBounds = new Bounds(Vector3.zero, Vector3.one);
+                return smr;
+            }
+
+            ContactReceiver Receiver(string name, params Renderer[] targets)
+            {
+                var receiver = Utils.NewGameObject(name, avatar.transform)
+                    .AddComponent<VRC.SDK3.Dynamics.Contact.Components.VRCContactReceiver>();
+                receiver.parameter = "";
+                receiver.separateShaderParameter = "Shared";
+                receiver.writeToMaterials = true;
+                receiver.shaderTargetRenderers = targets;
+                return receiver;
+            }
+
+            var a = NewRenderer("A");
+            var b = NewRenderer("B");
+            var c = NewRenderer("C");
+            var d = NewRenderer("D");
+            // Only the first four slots are active. Neither a null nor a duplicate may promote D into range.
+            var first = Receiver("First", a, b, null, b, d);
+            var second = Receiver("Second", c); // Same property names, independent contact data.
+
+            AvatarProcessor.ProcessAvatar(avatar);
+
+            var renderers = avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            Assert.That(renderers, Has.Length.EqualTo(skipMaterialAnimation ? 4 : 3));
+            Assert.That(first != null && second != null, "Shader-only receivers must survive optimization");
+            var slots = first.shaderTargetRenderers;
+            Assert.That(slots, Has.Length.EqualTo(5));
+            Assert.That(slots[0] != null && slots[1] != null);
+            Assert.That(slots[0] == slots[1], Is.EqualTo(!skipMaterialAnimation));
+            Assert.That(slots[2] == null);
+            Assert.That(slots[3], Is.EqualTo(slots[1]));
+            Assert.That(slots[4], Is.EqualTo(d));
+            Assert.That(second.shaderTargetRenderers[0], Is.EqualTo(c));
+            Assert.That(renderers, Does.Contain(d));
+            Assert.That(renderers, Does.Contain(c));
+            Assert.That(slots[0], Is.Not.EqualTo(c));
+            Assert.That(slots[0], Is.Not.EqualTo(d));
+        }
+#endif
+
         // Animations of Animator with "Nested Armature" are bound relative to Animator.avatarRoot,
         // which is a descendant of the Animator. AAO should map animation paths relative to it.
         [Test]

@@ -989,7 +989,6 @@ namespace Anatawa12.AvatarOptimizer.APIInternal.VRCSDK
         {
             base.CollectMutations(component, collector);
 #if AAO_VRCSDK3_AVATARS_MATERIAL_CONTACTS_AND_ADVANCED_PROXIMITY
-            // TODO: This prevents merging Skinned Mesh Renderers that are animated by same Material Contacts
             if ((!string.IsNullOrEmpty(component.separateShaderParameter) || !string.IsNullOrEmpty(component.parameter)) && component.writeToMaterials)
             {
                 foreach (var renderer in component.shaderTargetRenderers.Take(ContactReceiver.SHADER_MAX_UPDATED_RENDERERS))
