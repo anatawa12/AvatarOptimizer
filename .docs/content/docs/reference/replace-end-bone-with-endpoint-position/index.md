@@ -10,6 +10,10 @@ This component replaces the End Bone, which is the tip bone in a PhysBone, with 
 Add this component to the GameObject that has the PhysBone component.\
 If there are multiple PhysBone components, the settings will be applied to all of them.
 
+When this component is on the GameObject containing [Merge PhysBone](../merge-physbone), it applies to the resulting PhysBone after merging. No additional VRC PhysBone component is needed on that GameObject. If an older version automatically added an unused PhysBone there, remove that unused component manually.
+
+A replacement component on a source GameObject applies only to PhysBones that remain on that GameObject after merging.
+
 ## Benefits {#benefits}
 
 By replacing the End Bone with an Endpoint Position, you can reduce the number of `PhysBone Affected Transforms` counted by the VRChat Performance Rank system.

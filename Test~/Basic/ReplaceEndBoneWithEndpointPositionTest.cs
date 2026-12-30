@@ -16,6 +16,21 @@ namespace Anatawa12.AvatarOptimizer.Test;
 
 public class ReplaceEndBoneWithEndpointPositionTest
 {
+    [Test]
+    public void MissingTargetWarnsWithoutCreatingPhysBone()
+    {
+        var avatar = TestUtils.NewAvatar();
+        var target = avatar.AddChild("NoTarget");
+        target.AddComponent<ReplaceEndBoneWithEndpointPosition>();
+        Assert.That(target.GetComponents<VRCPhysBone>(), Is.Empty);
+        LogTestUtility.Test(scope =>
+        {
+            ComponentValidation.ValidateAll(avatar);
+            scope.ExpectError(ErrorSeverity.NonFatal, "ReplaceEndBoneWithEndpointPosition:validation:noTarget");
+        });
+    }
+
+
     #region General Cases
 
     [Test]

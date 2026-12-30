@@ -35,6 +35,11 @@ class AutoMergeCompatiblePhysBone: TraceAndOptimizePass<AutoMergeCompatiblePhysB
                      .Select(x => x.First())
                  )
         {
+            // Manual endpoint replacement applies to this PhysBone, not to an automatically
+            // merged group. Leave explicit instructions for the endpoint replacement pass.
+            if (physBone.GetComponent<ReplaceEndBoneWithEndpointPosition>())
+                continue;
+
             // Animated physbones cannot be merged
             if (context.GetAnimationComponent(physBone).GetAllFloatProperties().Any(x => !x.node.IsEmpty))
                 continue;

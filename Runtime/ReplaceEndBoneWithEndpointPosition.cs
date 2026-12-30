@@ -2,7 +2,6 @@
 
 using UnityEngine;
 using UnityEngine.Animations;
-using VRC.SDK3.Dynamics.PhysBone.Components;
 
 namespace Anatawa12.AvatarOptimizer
 {
@@ -12,8 +11,8 @@ namespace Anatawa12.AvatarOptimizer
         Override,
     }
 
+    // The PhysBone may be produced by MergePhysBone during the build.
     [AddComponentMenu("Avatar Optimizer/AAO Replace End Bone With Endpoint Position")]
-    [RequireComponent(typeof(VRCPhysBone))]
     [DisallowMultipleComponent]
     [HelpURL("https://vpm.anatawa12.com/avatar-optimizer/ja/docs/reference/replace-end-bone-with-endpoint-position/")]
     internal class ReplaceEndBoneWithEndpointPosition : AvatarTagComponent
