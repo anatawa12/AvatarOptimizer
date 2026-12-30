@@ -27,11 +27,6 @@ class AutoMergeCompatiblePhysBone: TraceAndOptimizePass<AutoMergeCompatiblePhysB
         var map = DependantMap.CreateEntrypointsMap(context);
         var componentInfos = context.Extension<GCComponentInfoContext>();
 
-        // Existing MergePhysBone components explicitly own their source selection.
-        // Automatic merging must not compete for those sources.
-        var explicitMergeSources = context.GetComponents<MergePhysBone>()
-            .SelectMany(merge => merge.componentsSet.GetAsList())
-            .ToHashSet();
         var physBonesByKey = new Dictionary<PbInfo, List<VRCPhysBone>>();
         foreach (var physBone in context.GetComponents<VRCPhysBone>()
                      .GroupBy(x => x.GetTarget())
@@ -42,7 +37,7 @@ class AutoMergeCompatiblePhysBone: TraceAndOptimizePass<AutoMergeCompatiblePhysB
         {
             // Manual endpoint replacement applies to this PhysBone, not to an automatically
             // merged group. Leave explicit instructions for the endpoint replacement pass.
-            if (explicitMergeSources.Contains(physBone) || physBone.GetComponent<ReplaceEndBoneWithEndpointPosition>())
+            if (physBone.GetComponent<ReplaceEndBoneWithEndpointPosition>())
                 continue;
 
             // Animated physbones cannot be merged

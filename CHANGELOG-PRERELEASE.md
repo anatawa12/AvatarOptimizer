@@ -17,7 +17,7 @@ The format is based on [Keep a Changelog].
 
 ### Fixed
 - Error with broken viseme or eyelids BlendShapes in the original avatar `#1841`
-- Extra PhysBone components when combining Merge PhysBone with Replace End Bone With Endpoint Position [`#1844`](https://github.com/anatawa12/AvatarOptimizer/pull/1844)
+- Unnecessary PhysBone component added when using Replace End Bone With Endpoint Position on a Merge PhysBone GameObject [`#1844`](https://github.com/anatawa12/AvatarOptimizer/pull/1844)
 
 ### Security
 
